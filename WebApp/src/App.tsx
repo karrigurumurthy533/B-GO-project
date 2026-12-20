@@ -1,75 +1,68 @@
-﻿import { useMemo, useState } from 'react'
+﻿import { useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import Login from './pages/Login'
+import Dashboard from './pages/Dashboard'
+import MainLayout from './layouts/MainLayout'
+import Orders from './pages/Orders'
+import Customers from './pages/Customers'
+import Vendors from './pages/Vendors'
+import Drivers from './pages/Drivers'
+import Reports from './pages/Reports'
+import Payments from './pages/Payments'
+import Incentives from './pages/Incentives'
+import Support from './pages/Support'
+import Profile from './pages/Profile'
+import Notifications from './pages/Notifications'
+import Settings from './pages/Settings'
+import Products from './pages/Products'
+import Landing from './pages/Landing'
+import { Navigate } from 'react-router-dom'
 
 type Role = 'admin' | 'vendor'
-type IconName = 'grid' | 'store' | 'users' | 'orders' | 'drivers' | 'chart' | 'settings' | 'help' | 'box' | 'wallet'
 
-const icons: Record<IconName, string> = {
-  grid: '▦', store: '▣', users: '♟', orders: '▤', drivers: '♧', chart: '▥', settings: '⚙', help: '?', box: '▰', wallet: '₹',
+const routes: Record<string, string> = {
+  '/dashboard': 'Dashboard',
+  '/orders': 'Orders',
+  '/customers': 'Customers',
+  '/vendors': 'Vendors & stores',
+  '/drivers': 'Drivers & Pickers',
+  '/reports': 'Reports',
+  '/payments': 'Payments',
+  '/incentives': 'Incentives',
+  '/support': 'Support',
+  '/profile': 'Profile',
+  '/notifications': 'Notifications',
+  '/settings': 'Settings',
+  '/products': 'Products',
 }
+const paths: Record<string, string> = Object.fromEntries(Object.entries(routes).map(([path, label]) => [label, path]))
 
-function App() {
+export default function App() {
   const [role, setRole] = useState<Role | null>(null)
-  const [active, setActive] = useState('Overview')
-  const [mobileNav, setMobileNav] = useState(false)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const active = routes[location.pathname] ?? 'Dashboard'
+  const onNavigate = (pageName: string) => navigate(paths[pageName] ?? '/dashboard')
 
-  if (!role) return <Login onLogin={setRole} />
-  const admin = role === 'admin'
-  const nav = admin
-    ? [['Overview', 'grid'], ['Orders', 'orders', '184'], ['Vendors & stores', 'store', '24'], ['Customers', 'users', '1.4k'], ['Drivers & pickers', 'drivers', '12'], ['Analytics', 'chart'], ['Admin & RBAC', 'settings']]
-    : [['Overview', 'grid'], ['Orders', 'orders', '18'], ['Products', 'box'], ['Store profile', 'store'], ['Payouts', 'wallet'], ['Analytics', 'chart'], ['Settings', 'settings']]
+  if (!role && location.pathname === '/login') return <Login onLogin={nextRole => { setRole(nextRole); navigate('/dashboard') }} />
+  if (!role && location.pathname === '/') return <Landing />
+  if (!role) return <Navigate to="/login" replace />
 
-  return <div className="min-h-screen bg-[#f5f7f4] text-[#17221b]">
-    {mobileNav && <button aria-label="Close navigation" className="fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={() => setMobileNav(false)} />}
-    <aside className={`fixed inset-y-0 left-0 z-40 flex w-[268px] flex-col bg-[#07551e] text-white transition-transform lg:translate-x-0 ${mobileNav ? 'translate-x-0' : '-translate-x-full'}`}>
-      <div className="flex h-[82px] items-center justify-between border-b border-white/10 px-6">
-        <div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-[#ffd500] text-lg font-black text-[#15301c]">B</div><div><div className="text-lg font-extrabold tracking-tight">B-GO <span className="text-[#b4d981]">market</span></div><div className="mt-0.5 text-[10px] font-semibold uppercase tracking-[.18em] text-white/50">{admin ? 'Admin workspace' : 'Vendor workspace'}</div></div></div>
-        <button onClick={() => setMobileNav(false)} className="rounded-lg p-2 text-white/70 hover:bg-white/10 lg:hidden">✕</button>
-      </div>
-      <div className="px-4 pt-7"><p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.2em] text-white/40">Workspace</p><nav className="space-y-1">{nav.map(([label, icon, badge]) => <button key={label} onClick={() => { setActive(label); setMobileNav(false) }} className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-[13px] font-semibold transition ${active === label ? 'bg-[#ffd500] text-[#15291b] shadow-lg shadow-black/10' : 'text-white/75 hover:bg-white/10 hover:text-white'}`}><span className="grid w-5 place-items-center text-[17px]">{icons[icon as IconName]}</span><span className="flex-1">{label}</span>{badge && <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${active === label ? 'bg-[#07551e] text-white' : 'bg-white/15 text-white'}`}>{badge}</span>}</button>)}</nav></div>
-      <div className="mt-auto p-4"><div className="rounded-2xl border border-white/10 bg-white/[.07] p-4"><div className="mb-3 flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-[#ffd500]"/><span className="text-[10px] font-bold uppercase tracking-widest text-[#c5e3ae]">{admin ? 'All systems operational' : 'Store is live'}</span></div><p className="text-sm font-bold">{admin ? 'Need a hand?' : 'Keep your store growing'}</p><p className="mt-1 text-xs leading-relaxed text-white/55">{admin ? 'Your operations team is here to help.' : 'Update your catalog and reach more customers.'}</p><button className="mt-4 w-full rounded-xl bg-[#ffd500] px-3 py-2.5 text-xs font-bold text-[#15291b] hover:bg-[#ffe04a]">{admin ? 'Contact support' : 'Manage catalog'} <span className="ml-1">↗</span></button></div><div className="mt-4 flex items-center gap-2 px-2 text-[10px] text-white/35"><span>© 2025 B-GO</span><span>·</span><span>v2.4.0</span></div></div>
-    </aside>
-    <div className="min-h-screen lg:pl-[268px]">
-      <header className="sticky top-0 z-20 flex h-[76px] items-center justify-between border-b border-[#e7ebe5] bg-white/90 px-4 backdrop-blur-md sm:px-7 lg:px-9">
-        <div className="flex min-w-0 items-center gap-3"><button onClick={() => setMobileNav(true)} className="rounded-xl border border-[#e7ebe5] px-3 py-2 text-lg lg:hidden">☰</button><div className="relative hidden w-[260px] md:block"><span className="absolute left-3 top-2 text-sm text-[#8c978e]">⌕</span><input placeholder="Search anything..." className="w-full rounded-xl border border-[#e8ece7] bg-[#f8faf7] py-2.5 pl-9 pr-3 text-xs outline-none transition placeholder:text-[#a3aaa4] focus:border-[#78a45b]" /></div><div className="hidden h-7 w-px bg-[#e7ebe5] md:block"/><div className="hidden text-xs text-[#879087] sm:block">{admin ? 'Operations' : 'My store'} <span className="mx-1.5">/</span> <span className="font-semibold text-[#26362a]">{active}</span></div></div>
-        <div className="flex items-center gap-3 sm:gap-5"><button className="hidden items-center gap-2 rounded-xl border border-[#e7ebe5] px-3 py-2 text-xs font-semibold text-[#344338] sm:flex"><span className="text-[#08702a]">●</span> {admin ? 'All stores · Hyderabad' : 'Green Basket · Hyderabad'} <span className="text-[#849087]">⌄</span></button><button className="relative grid h-10 w-10 place-items-center rounded-xl border border-[#e7ebe5] text-lg text-[#59675c] hover:bg-[#f6f8f5]">♧<span className="absolute right-2 top-1 h-2 w-2 rounded-full border-2 border-white bg-[#e44d49]"/></button><button className="flex items-center gap-2.5 text-left"><span className="grid h-10 w-10 place-items-center rounded-full bg-[#0a6727] text-xs font-bold text-white">{admin ? 'RK' : 'SK'}</span><span className="hidden sm:block"><span className="block text-xs font-bold">{admin ? 'Rajesh Kumar' : 'Suresh Kumar'}</span><span className="mt-0.5 block text-[10px] text-[#8b958c]">{admin ? 'Super admin' : 'Store owner'} · Hyderabad</span></span><span className="hidden text-[#89938b] sm:block">⌄</span></button></div>
-      </header>
-      <main className="mx-auto max-w-[1500px] px-4 py-7 sm:px-7 lg:px-9 lg:py-9"><DashboardContent admin={admin} active={active} /></main>
-    </div>
-  </div>
+  const page = active === 'Orders' ? <Orders />
+    : active === 'Customers' ? <Customers />
+    : active === 'Vendors & stores' ? <Vendors />
+    : active === 'Drivers & Pickers' ? <Drivers />
+    : active === 'Reports' ? <Reports />
+    : active === 'Payments' ? <Payments />
+    : active === 'Incentives' ? <Incentives />
+    : active === 'Support' ? <Support />
+    : active === 'Profile' ? <Profile role={role} />
+    : active === 'Notifications' ? <Notifications />
+    : active === 'Settings' ? <Settings />
+    : active === 'Products' ? <Products />
+    : <Dashboard admin={role === 'admin'} />
+
+  return <MainLayout role={role} active={active} onNavigate={onNavigate} onLogout={() => window.location.replace('/')}>
+    {page}
+  </MainLayout>
 }
-
-function Login({ onLogin }: { onLogin: (role: Role) => void }) {
-  const [selected, setSelected] = useState<Role>('admin')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const canSubmit = email.includes('@') && password.length >= 4
-  return <div className="relative flex min-h-screen overflow-hidden bg-[#f5f7f4]">
-    <div className="absolute -left-32 -top-40 h-[520px] w-[520px] rounded-full bg-[#e6f0dc] blur-3xl"/><div className="absolute -bottom-48 right-[32%] h-[440px] w-[440px] rounded-full bg-[#fff3b2]/60 blur-3xl"/>
-    <div className="relative hidden w-[48%] flex-col justify-between overflow-hidden bg-[#07551e] p-12 text-white lg:flex xl:p-16"><div className="absolute -right-28 top-32 h-96 w-96 rounded-full border border-white/10"/><div className="absolute -right-12 top-48 h-64 w-64 rounded-full border border-white/10"/><div className="relative flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-xl bg-[#ffd500] text-xl font-black text-[#14331c]">B</div><span className="text-xl font-extrabold">B-GO <span className="text-[#b4d981]">market</span></span></div><div className="relative max-w-lg"><div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.16em] text-[#d4e8c3]"><span className="h-1.5 w-1.5 rounded-full bg-[#ffd500]"/> One platform. Every neighborhood.</div><h1 className="text-5xl font-bold leading-[1.12] tracking-[-.04em] xl:text-6xl">Local business,<br/><span className="text-[#ffd500]">moving forward.</span></h1><p className="mt-5 max-w-md text-sm leading-7 text-white/65">A smarter way to manage your stores, orders and customers — all in one place.</p><div className="mt-10 flex items-center gap-4"><div className="flex -space-x-2"><span className="grid h-9 w-9 place-items-center rounded-full border-2 border-[#07551e] bg-[#e7bd92] text-xs">R</span><span className="grid h-9 w-9 place-items-center rounded-full border-2 border-[#07551e] bg-[#b9d6a7] text-xs">A</span><span className="grid h-9 w-9 place-items-center rounded-full border-2 border-[#07551e] bg-[#ecd279] text-xs">S</span></div><span className="text-xs text-white/65"><strong className="text-white">2,400+</strong> local partners growing with B-GO</span></div></div><div className="relative flex items-center justify-between text-[10px] text-white/40"><span>© 2025 B-GO Technologies</span><span>Built for local commerce in India</span></div></div>
-    <div className="relative flex flex-1 items-center justify-center px-5 py-12"><div className="w-full max-w-[420px]"><div className="mb-10 flex items-center gap-3 lg:hidden"><div className="grid h-10 w-10 place-items-center rounded-xl bg-[#07551e] text-lg font-black text-[#ffd500]">B</div><span className="text-lg font-extrabold">B-GO market</span></div><p className="text-xs font-bold uppercase tracking-[.2em] text-[#438052]">Welcome back</p><h2 className="mt-2 text-3xl font-bold tracking-tight text-[#16241a]">Sign in to your account</h2><p className="mt-2 text-sm text-[#849087]">Choose your workspace and pick up where you left off.</p><div className="mt-8 grid grid-cols-2 gap-2 rounded-2xl border border-[#e6ebe4] bg-white p-1.5"><button onClick={() => setSelected('admin')} className={`rounded-xl py-3 text-xs font-bold transition ${selected === 'admin' ? 'bg-[#07551e] text-white shadow-sm' : 'text-[#778179] hover:bg-[#f5f7f4]'}`}>◈ &nbsp;Admin</button><button onClick={() => setSelected('vendor')} className={`rounded-xl py-3 text-xs font-bold transition ${selected === 'vendor' ? 'bg-[#07551e] text-white shadow-sm' : 'text-[#778179] hover:bg-[#f5f7f4]'}`}>▣ &nbsp;Vendor</button></div><form className="mt-6 space-y-4" onSubmit={e => { e.preventDefault(); if (canSubmit) onLogin(selected) }}><label className="block"><span className="mb-2 block text-xs font-semibold text-[#344338]">Work email</span><input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@company.com" required className="w-full rounded-xl border border-[#e2e8e0] bg-white px-4 py-3.5 text-sm outline-none transition placeholder:text-[#adb5ae] focus:border-[#438052] focus:ring-4 focus:ring-[#07551e]/5"/></label><label className="block"><span className="mb-2 block text-xs font-semibold text-[#344338]">Password</span><input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Enter your password" required className="w-full rounded-xl border border-[#e2e8e0] bg-white px-4 py-3.5 text-sm outline-none transition placeholder:text-[#adb5ae] focus:border-[#438052] focus:ring-4 focus:ring-[#07551e]/5"/></label><div className="flex items-center justify-between pt-1"><label className="flex items-center gap-2 text-xs text-[#748076]"><input type="checkbox" className="accent-[#07551e]"/> Remember me</label><button type="button" className="text-xs font-bold text-[#12632b] hover:underline">Forgot password?</button></div><button disabled={!canSubmit} className="mt-2 w-full rounded-xl bg-[#ffd500] py-3.5 text-sm font-bold text-[#18321e] shadow-sm transition hover:bg-[#ffdf32] disabled:cursor-not-allowed disabled:opacity-55">Sign in to {selected === 'admin' ? 'Admin' : 'Vendor'} workspace <span className="ml-1">→</span></button></form><div className="my-6 flex items-center gap-3 text-[10px] text-[#a0a9a1]"><span className="h-px flex-1 bg-[#e6ebe4]"/>SECURE ACCESS<span className="h-px flex-1 bg-[#e6ebe4]"/></div><p className="text-center text-xs text-[#89938b]">Having trouble signing in? <button className="font-bold text-[#12632c]">Contact support</button></p><p className="mt-14 text-center text-[10px] text-[#aab1ab]">By signing in, you agree to our <a className="text-[#53645a] underline">Terms</a> and <a className="text-[#53645a] underline">Privacy Policy</a>.</p></div></div>
-  </div>
-}
-
-function DashboardContent({ admin, active }: { admin: boolean; active: string }) {
-  const metrics = admin ? [
-    { label: 'Gross merchandise value', value: '₹8.42L', change: '+12.8%', note: 'vs last month', icon: '₹', tone: 'green' },
-    { label: 'Active orders', value: '184', change: '+8.2%', note: '1,492 total orders today', icon: '▤', tone: 'yellow' },
-    { label: 'Live stores', value: '24', change: '+3 this month', note: 'across Hyderabad', icon: '▣', tone: 'green' },
-    { label: 'Cancellation rate', value: '1.8%', change: '−0.4%', note: 'improvement vs last week', icon: '⊘', tone: 'red' },
-  ] : [
-    { label: 'Today’s sales', value: '₹24,680', change: '+18.4%', note: 'vs yesterday', icon: '₹', tone: 'green' },
-    { label: 'Open orders', value: '18', change: '6 need attention', note: 'average prep 14 min', icon: '▤', tone: 'yellow' },
-    { label: 'Products listed', value: '248', change: '+12 this week', note: '96% in stock', icon: '▣', tone: 'green' },
-    { label: 'Store rating', value: '4.8', change: '+0.2', note: 'from 386 reviews', icon: '★', tone: 'red' },
-  ]
-  const title = active === 'Overview' ? (admin ? 'Good morning, Rajesh' : 'Good morning, Suresh') : active
-  return <><div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><div className="mb-2 flex items-center gap-2 text-xs text-[#8a948b]"><span>Workspace</span><span>/</span><span className="font-medium text-[#405044]">{active}</span></div><h1 className="text-[26px] font-bold tracking-[-.035em] text-[#17251a] sm:text-[30px]">{title} <span className="inline-block">👋</span></h1><p className="mt-1.5 text-sm text-[#879188]">{admin ? 'Here’s what’s happening across your Hyderabad stores today.' : 'Here’s how your store is performing today.'}</p></div><div className="flex items-center gap-2"><span className="flex items-center gap-2 rounded-full border border-[#e3e9e1] bg-white px-3 py-2 text-[11px] font-semibold text-[#536157]"><span className="h-2 w-2 animate-pulse rounded-full bg-[#16a34a]"/>Live sync</span><button className="rounded-xl bg-[#07551e] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#0a6a29]">↻ <span className="ml-1">Refresh</span></button></div></div>
-    <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{metrics.map((m) => <article key={m.label} className="rounded-2xl border border-[#e8ece6] bg-white p-5 shadow-[0_2px_12px_rgba(27,50,31,.025)] transition hover:-translate-y-0.5 hover:shadow-md"><div className="flex items-start justify-between"><div><p className="text-[11px] font-bold uppercase tracking-[.1em] text-[#8b958d]">{m.label}</p><p className="mt-3 text-[31px] font-bold leading-none tracking-tight text-[#17241a]">{m.value}</p></div><span className={`grid h-11 w-11 place-items-center rounded-2xl text-lg font-bold ${m.tone === 'yellow' ? 'bg-[#fff7d1] text-[#947300]' : m.tone === 'red' ? 'bg-[#fff0ed] text-[#c74d40]' : 'bg-[#eaf4e6] text-[#17662c]'}`}>{m.icon}</span></div><div className="mt-4 flex items-center gap-1.5 text-[11px]"><span className={`font-bold ${m.tone === 'red' ? 'text-[#c15145]' : 'text-[#18803a]'}`}>{m.tone === 'yellow' ? '↗' : '↗'} {m.change}</span><span className="text-[#99a29a]">{m.note}</span></div></article>)}</section>
-    <section className="mt-5 grid gap-5 xl:grid-cols-[1.65fr_1fr]"><article className="rounded-2xl border border-[#e8ece6] bg-white p-5 sm:p-6"><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-sm font-bold">Sales overview</h2><p className="mt-1 text-xs text-[#929b93]">Revenue and order volume over the last 7 days</p></div><button className="rounded-lg border border-[#e7ebe5] px-3 py-2 text-[10px] font-semibold text-[#56645a]">Last 7 days⌄</button></div><div className="mt-6 grid grid-cols-[28px_1fr] gap-3"><div className="flex h-[190px] flex-col justify-between pb-1 text-[9px] text-[#a0a9a1]"><span>₹30k</span><span>₹20k</span><span>₹10k</span><span>₹0</span></div><div className="relative h-[190px]"><div className="absolute inset-0 flex flex-col justify-between pb-1"><span className="border-t border-dashed border-[#edf0ec]"/><span className="border-t border-dashed border-[#edf0ec]"/><span className="border-t border-dashed border-[#edf0ec]"/><span className="border-t border-[#edf0ec]"/></div><svg className="absolute inset-0 h-full w-full overflow-visible" viewBox="0 0 600 190" preserveAspectRatio="none" aria-label="Revenue trending upwards"><defs><linearGradient id="salesFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#16813a" stopOpacity=".16"/><stop offset="100%" stopColor="#16813a" stopOpacity="0"/></linearGradient></defs><path d="M0 147 C35 143 42 116 85 123 S135 137 170 106 S220 115 255 91 S307 107 340 83 S390 94 425 57 S470 73 510 48 S556 54 600 23 L600 190 L0 190Z" fill="url(#salesFill)"/><path d="M0 147 C35 143 42 116 85 123 S135 137 170 106 S220 115 255 91 S307 107 340 83 S390 94 425 57 S470 73 510 48 S556 54 600 23" fill="none" stroke="#16813a" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round"/><path d="M0 168 C35 163 42 155 85 157 S135 161 170 146 S220 151 255 139 S307 144 340 134 S390 139 425 122 S470 128 510 116 S556 120 600 108" fill="none" stroke="#e8bd00" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinecap="round"/></svg></div></div><div className="ml-[40px] mt-2 flex justify-between text-[9px] text-[#9aa39b]"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><div className="mt-5 flex items-center justify-end gap-4 text-[10px] text-[#6b776d]"><span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-sm bg-[#16813a]"/>Revenue</span><span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-sm bg-[#e8bd00]"/>Orders</span></div></article>
-      <article className="rounded-2xl border border-[#e8ece6] bg-white p-5 sm:p-6"><div className="flex items-start justify-between"><div><h2 className="text-sm font-bold">{admin ? 'Recent orders' : 'Latest orders'}</h2><p className="mt-1 text-xs text-[#929b93]">{admin ? 'Activity across all stores' : 'Your store order activity'}</p></div><button className="text-[11px] font-bold text-[#17662c]">View all →</button></div><div className="mt-4 divide-y divide-[#f0f2ef]">{(admin ? [['#BG-28491','Green Basket','₹1,240','Preparing'],['#BG-28490','Fresh Corner','₹860','On the way'],['#BG-28489','Daily Harvest','₹2,180','Delivered'],['#BG-28488','Green Basket','₹540','Preparing']] : [['#BG-28491','Aarav Sharma','₹1,240','Preparing'],['#BG-28487','Meera Reddy','₹860','On the way'],['#BG-28482','Rahul Nair','₹2,180','Delivered'],['#BG-28480','Kavya Rao','₹540','Preparing']]).map((o,i)=><div key={o[0]} className="flex items-center gap-3 py-3"><span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-xs font-bold ${i % 2 ? 'bg-[#f1f5eb] text-[#477348]' : 'bg-[#fff7d1] text-[#8b7000]'}`}>{i%2?'▣':'↗'}</span><div className="min-w-0 flex-1"><p className="text-[11px] font-bold text-[#39463b]">{o[0]}</p><p className="mt-0.5 truncate text-[10px] text-[#9aa39b]">{o[1]}</p></div><div className="text-right"><p className="text-[11px] font-bold">{o[2]}</p><span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[9px] font-semibold ${o[3] === 'Delivered' ? 'bg-[#eaf5e9] text-[#21713a]' : o[3] === 'On the way' ? 'bg-[#eef3ff] text-[#536fa3]' : 'bg-[#fff6d8] text-[#927300]'}`}>{o[3]}</span></div></div>)}</div></article></section>
-    <section className="mt-5 grid gap-5 lg:grid-cols-2"><article className="rounded-2xl border border-[#e8ece6] bg-white p-5 sm:p-6"><div className="flex items-center justify-between"><div><h2 className="text-sm font-bold">{admin ? 'Store performance' : 'Top selling products'}</h2><p className="mt-1 text-xs text-[#929b93]">{admin ? 'Your busiest locations today' : 'Your most popular items this week'}</p></div><button className="text-[11px] font-bold text-[#17662c]">See all →</button></div><div className="mt-4 space-y-4">{(admin ? [['Green Basket · Banjara Hills','284 orders','82'],['Fresh Corner · Jubilee Hills','216 orders','64'],['Daily Harvest · Madhapur','178 orders','48']] : [['Organic avocados · 500g','82 sold','82'],['Farm fresh tomatoes · 1kg','64 sold','64'],['Baby spinach · 250g','48 sold','48']]).map((s,i)=><div key={s[0]}><div className="mb-2 flex justify-between text-[11px]"><span className="font-semibold text-[#536055]">{s[0]}</span><span className="text-[#949d95]">{s[1]}</span></div><div className="h-1.5 overflow-hidden rounded-full bg-[#eff2ed]"><div className={`h-full rounded-full ${i===0?'bg-[#176e30]':i===1?'bg-[#73a45c]':'bg-[#d6bc21]'}`} style={{width:`${s[2]}%`}}/></div></div>)}</div></article><article className="rounded-2xl border border-[#e8ece6] bg-white p-5 sm:p-6"><div className="flex items-center justify-between"><div><h2 className="text-sm font-bold">Quick actions</h2><p className="mt-1 text-xs text-[#929b93]">{admin ? 'Shortcuts to your daily operations' : 'Get things done in fewer steps'}</p></div><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#f2f6ef] text-[#17662c]">✦</span></div><div className="mt-4 grid grid-cols-2 gap-3">{(admin ? [['＋','Add a store'],['♟','Invite a vendor'],['▤','Review orders'],['▥','View reports']] : [['＋','Add a product'],['▤','Manage orders'],['₹','View payouts'],['⚙','Store settings']]).map(([ic,label],i)=><button key={label} className="group flex items-center gap-3 rounded-xl border border-[#edf0eb] px-3 py-3 text-left transition hover:border-[#b8d2ae] hover:bg-[#f8fbf6]"><span className={`grid h-8 w-8 place-items-center rounded-lg text-sm ${i===0?'bg-[#fff7d1] text-[#8b7000]':'bg-[#eaf4e6] text-[#17662c]'}`}>{ic}</span><span className="text-[10px] font-semibold text-[#5b675d]">{label}</span><span className="ml-auto text-xs text-[#a7afa8] transition group-hover:translate-x-0.5 group-hover:text-[#17662c]">→</span></button>)}</div></article></section>
-    <footer className="mt-7 flex flex-wrap justify-between gap-2 border-t border-[#e7ebe5] pt-5 text-[10px] text-[#9aa39b]"><span>© 2025 B-GO market · Made for local commerce</span><span>Need help? <a className="font-semibold text-[#39804a]">Visit support centre</a></span></footer>
-  </>
-}
-
-export default App
