@@ -16,6 +16,7 @@ import Notifications from './pages/Notifications'
 import Settings from './pages/Settings'
 import Products from './pages/Products'
 import Landing from './pages/Landing'
+import OrderDetails from './pages/OrderDetails'
 import { Navigate } from 'react-router-dom'
 
 type Role = 'admin' | 'vendor'
@@ -41,14 +42,15 @@ export default function App() {
   const [role, setRole] = useState<Role | null>(null)
   const location = useLocation()
   const navigate = useNavigate()
-  const active = routes[location.pathname] ?? 'Dashboard'
+  const active = location.pathname.startsWith('/orders/') ? 'Orders' : routes[location.pathname] ?? 'Dashboard'
   const onNavigate = (pageName: string) => navigate(paths[pageName] ?? '/dashboard')
 
   if (!role && location.pathname === '/login') return <Login onLogin={nextRole => { setRole(nextRole); navigate('/dashboard') }} />
   if (!role && location.pathname === '/') return <Landing />
   if (!role) return <Navigate to="/login" replace />
 
-  const page = active === 'Orders' ? <Orders />
+  const page = location.pathname.startsWith('/orders/') ? <OrderDetails />
+    : active === 'Orders' ? <Orders />
     : active === 'Customers' ? <Customers />
     : active === 'Vendors & stores' ? <Vendors />
     : active === 'Drivers & Pickers' ? <Drivers />
