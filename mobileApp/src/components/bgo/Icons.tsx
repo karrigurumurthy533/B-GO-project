@@ -37,6 +37,211 @@ export function ChevronRightIcon({ size = 16, color = Colors.mutedLight, strokeW
   );
 }
 
+export function ChevronDownIcon({ size = 14, color = Colors.white, strokeWidth = 2.4 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M6 9l6 6 6-6"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function ShoppingCartIcon({ size = 22, color = Colors.white, strokeWidth = 2 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.5h7.9a2 2 0 0 0 2-1.6L21 7H6.1"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Circle cx={10} cy={19.5} r={1.6} fill={color} />
+      <Circle cx={17.5} cy={19.5} r={1.6} fill={color} />
+    </Svg>
+  );
+}
+
+export function ScanFrameIcon({ size = 19, color = Colors.inkSoft, strokeWidth = 2 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Rect x={8.5} y={8.5} width={7} height={7} rx={1.2} stroke={color} strokeWidth={strokeWidth * 0.85} />
+    </Svg>
+  );
+}
+
+export function BgoBrandMark({ width = 34, height = 28 }: { width?: number; height?: number }) {
+  return (
+    <Svg width={width} height={height} viewBox="0 0 44 34" fill="none">
+      <Path d="M2 12h9M4 17h7M3 22h8" stroke={Colors.brandLime} strokeWidth={2.6} strokeLinecap="round" />
+      <Path
+        d="M19 10c0-3.2 2.4-5.5 6-5.5s6 2.3 6 5.5"
+        stroke={Colors.brandYellow}
+        strokeWidth={2.8}
+        strokeLinecap="round"
+      />
+      <Rect
+        x={14}
+        y={10}
+        width={22}
+        height={20}
+        rx={5}
+        stroke={Colors.brandLime}
+        strokeWidth={2.8}
+      />
+      <Path
+        d="M20 19h8l1.6-4.5H20.8"
+        stroke={Colors.brandYellow}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Circle cx={22} cy={23.5} r={1.6} fill={Colors.brandYellow} />
+      <Circle cx={28} cy={23.5} r={1.6} fill={Colors.brandYellow} />
+    </Svg>
+  );
+}
+
+export function SunburstBadgeSvg({ size = 86 }: { size?: number }) {
+  const spikes = 16;
+  const cx = 50;
+  const cy = 50;
+  const outer = 47;
+  const inner = 40;
+  let d = '';
+  for (let i = 0; i < spikes * 2; i++) {
+    const r = i % 2 === 0 ? outer : inner;
+    const angle = (Math.PI * i) / spikes;
+    const x = cx + r * Math.cos(angle);
+    const y = cy + r * Math.sin(angle);
+    d += i === 0 ? `M${x.toFixed(1)},${y.toFixed(1)}` : `L${x.toFixed(1)},${y.toFixed(1)}`;
+  }
+  d += 'Z';
+  return (
+    <Svg width={size} height={size} viewBox="0 0 100 100">
+      <Path d={d} fill="#fef3a8" stroke="#f7df6e" strokeWidth={2} />
+    </Svg>
+  );
+}
+
+export function ArrowRightIcon({ size = 14, color = Colors.white, strokeWidth = 2.4 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M5 12h14M13 6l6 6-6 6"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function ArrowLeftIcon({ size = 22, color = Colors.white, strokeWidth = 2.2 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M19 12H5M11 6l-6 6 6 6"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function HeartIcon({
+  size = 22,
+  color = Colors.white,
+  strokeWidth = 2,
+  filled = false,
+}: IconProps & { filled?: boolean }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M12 20.5s-7-4.5-9.2-8.7C1.2 8.7 3 5 6.8 5c2.1 0 3.7 1.1 5.2 2.9C13.5 6.1 15.1 5 17.2 5 21 5 22.8 8.7 21.2 11.8 19 16 12 20.5 12 20.5z"
+        fill={filled ? color : 'none'}
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function BasketIcon({ size = 22, color = Colors.greenDark, strokeWidth = 2 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M4 10h16l-1.6 9.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 10z"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+      />
+      <Path d="M9 14v3M15 14v3" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function TeaCupIcon({ size = 22, color = Colors.greenDark, strokeWidth = 2 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M4 10h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-5z"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M16 11h2a2.5 2.5 0 0 1 0 5h-2"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+      />
+      <Path d="M8 4.5v2.5M12 3.5v3.5M4 21h14" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function BgoBagSpeedIcon({ size = 28 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 32 32" fill="none">
+      <Path d="M2 13h5M3 17h4M4 21h4" stroke={Colors.greenEnd} strokeWidth={2.2} strokeLinecap="round" />
+      <Path
+        d="M13 10a4 4 0 0 1 8 0"
+        stroke={Colors.greenDark}
+        strokeWidth={2.2}
+        strokeLinecap="round"
+      />
+      <Rect x={10} y={10} width={16} height={15} rx={3.5} stroke={Colors.greenDark} strokeWidth={2.2} />
+      <Path d="M14 17.5h6l1-3h-6.5" stroke={Colors.greenEnd} strokeWidth={1.8} strokeLinecap="round" />
+      <Circle cx={15.5} cy={21} r={1.2} fill={Colors.greenDark} />
+      <Circle cx={20} cy={21} r={1.2} fill={Colors.greenDark} />
+    </Svg>
+  );
+}
+
 export function PinIcon({ size = 20, color = Colors.green }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
@@ -363,6 +568,202 @@ export function ClockIcon({ size = 14, color = Colors.muted, strokeWidth = 2 }: 
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Circle cx={12} cy={12} r={9} stroke={color} strokeWidth={strokeWidth} />
       <Path d="M12 7v5l3 2" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function StarIcon({ size = 11, color = '#43b02a' }: { size?: number; color?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M12 2.4l2.9 6 6.6.9-4.8 4.6 1.2 6.6L12 17.3 6.1 20.5l1.2-6.6-4.8-4.6 6.6-.9L12 2.4z"
+        fill={color}
+      />
+    </Svg>
+  );
+}
+
+export function ProfileSilhouetteIcon({ size = 34, color = Colors.white }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx={12} cy={8.2} r={4.2} fill={color} />
+      <Path d="M4.2 20.5a7.8 7.8 0 0 1 15.6 0H4.2z" fill={color} />
+    </Svg>
+  );
+}
+
+export function ShoppingBagIcon({ size = 22, color = Colors.ink, strokeWidth = 1.85 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M5 8h14l-1.1 11.2a2 2 0 0 1-2 1.8H8.1a2 2 0 0 1-2-1.8L5 8z"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+export function ChatDotsIcon({ size = 22, color = Colors.ink, strokeWidth = 1.85 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M20 12c0 4-3.6 7-8 7a9.4 9.4 0 0 1-3.3-.6L4 20l1.3-3.7A6.5 6.5 0 0 1 4 12c0-4 3.6-7 8-7s8 3 8 7z"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinejoin="round"
+      />
+      <Circle cx={8.5} cy={12} r={0.9} fill={color} />
+      <Circle cx={12} cy={12} r={0.9} fill={color} />
+      <Circle cx={15.5} cy={12} r={0.9} fill={color} />
+    </Svg>
+  );
+}
+
+export function WalletIcon({ size = 22, color = Colors.ink, strokeWidth = 1.85 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect x={3} y={6} width={18} height={13} rx={2.5} stroke={color} strokeWidth={strokeWidth} />
+      <Path d="M16 12.5h5v3h-5a1.5 1.5 0 0 1 0-3z" stroke={color} strokeWidth={strokeWidth * 0.9} />
+      <Path d="M5 6V5a2 2 0 0 1 2-2h9" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function RefundIcon({ size = 21, color = Colors.ink, strokeWidth = 1.85 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M4 12a8 8 0 1 1 2.4 5.7M4 12V7.5M4 12h4.2"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M10 9.5h4.5M10 12h4M10.5 12l3 4"
+        stroke={color}
+        strokeWidth={strokeWidth * 0.9}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+export function GiftBoxIcon({ size = 21, color = Colors.ink, strokeWidth = 1.85 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect x={4} y={10} width={16} height={10} rx={1.5} stroke={color} strokeWidth={strokeWidth} />
+      <Path d="M3 7h18v3H3V7zM12 7v13" stroke={color} strokeWidth={strokeWidth} strokeLinejoin="round" />
+      <Path
+        d="M12 7c-1.8 0-3.5-1-3.5-2.3S9.6 3 10.6 3.5 12 5.4 12 7zM12 7c1.8 0 3.5-1 3.5-2.3S14.4 3 13.4 3.5 12 5.4 12 7z"
+        stroke={color}
+        strokeWidth={strokeWidth * 0.85}
+      />
+    </Svg>
+  );
+}
+
+export function UserCircleIcon({ size = 21, color = Colors.ink, strokeWidth = 1.85 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx={12} cy={12} r={9} stroke={color} strokeWidth={strokeWidth} />
+      <Circle cx={12} cy={9.5} r={2.8} stroke={color} strokeWidth={strokeWidth} />
+      <Path
+        d="M6.8 18.2a6 6 0 0 1 10.4 0"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+export function InfoCircleIcon({ size = 21, color = Colors.ink, strokeWidth = 1.85 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx={12} cy={12} r={9} stroke={color} strokeWidth={strokeWidth} />
+      <Path d="M12 11v5" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+      <Circle cx={12} cy={7.8} r={0.9} fill={color} />
+    </Svg>
+  );
+}
+
+export function StarOutlineIcon({ size = 21, color = Colors.ink, strokeWidth = 1.85 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M12 3l2.6 5.4 6 .8-4.3 4.2 1 6-5.3-2.8-5.3 2.8 1-6L3.4 9.2l6-.8L12 3z"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function CardStackIcon({ size = 21, color = Colors.ink, strokeWidth = 1.85 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect x={3} y={8} width={15} height={11} rx={2} stroke={color} strokeWidth={strokeWidth} />
+      <Path d="M3 12h15M7 5h12a2 2 0 0 1 2 2v8" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function ShareIcon({ size = 19, color = Colors.ink, strokeWidth = 2 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M12 15V3M8 7l4-4 4 4"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function ChevronUpIcon({ size = 16, color = Colors.inkSoft, strokeWidth = 2.2 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M6 15l6-6 6 6"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function NoReturnBadgeIcon({ size = 38 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <Circle cx={20} cy={20} r={16} stroke="#5d6f7c" strokeWidth={1.6} strokeDasharray="4 2" />
+      <Rect x={13} y={13} width={14} height={13} rx={2} stroke="#2a3d4a" strokeWidth={1.6} />
+      <Path d="M12 12l16 16" stroke="#2a3d4a" strokeWidth={1.8} strokeLinecap="round" />
+      <Path d="M17 22l-2-2 2-2" stroke="#2a3d4a" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+export function FastDeliveryBadgeIcon({ size = 38 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <Circle cx={20} cy={20} r={16} stroke="#5d6f7c" strokeWidth={1.6} strokeDasharray="4 2" />
+      <Circle cx={21} cy={21} r={8} stroke="#2a3d4a" strokeWidth={1.6} />
+      <Path d="M10 17h4M8 21h5M10 25h3" stroke="#2a3d4a" strokeWidth={1.5} strokeLinecap="round" />
+      <Path d="M22 15.5l-3.2 5.5h2.6l-.8 4.5 3.6-5.5h-2.7l.5-4.5z" fill="#2a3d4a" />
     </Svg>
   );
 }

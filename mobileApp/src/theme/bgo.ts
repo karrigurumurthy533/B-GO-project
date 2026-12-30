@@ -55,6 +55,18 @@ export const Colors = {
   mapRoadBorder: '#d5dfd2',
   pendingStep: '#dce4de',
   pendingStepText: '#46564b',
+  heroHeaderStart: '#06361e',
+  heroHeaderMid: '#0b5c2f',
+  heroHeaderEnd: '#198245',
+  brandLime: '#d9f83f',
+  brandYellow: '#ffe23c',
+  badgeRed: '#e53935',
+  shelfBg: '#eef8f0',
+  shelfBorder: '#d7ecdc',
+  discountBg: '#dcf6d8',
+  discountText: '#146c2e',
+  addBtnStart: '#0c7f33',
+  addBtnEnd: '#065d24',
 } as const;
 
 export const Radii = {

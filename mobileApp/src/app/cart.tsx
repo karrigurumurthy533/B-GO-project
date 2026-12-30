@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { HeaderBar, PrimaryButton, QtyStepper, ZoomedImage } from '@/components/bgo/SharedUI';
@@ -53,7 +53,15 @@ export default function CartScreen() {
             <View style={styles.list}>
               {cartLines.map(({ product, qty }) => (
                 <View key={product.id} style={styles.itemRow}>
-                  <ZoomedImage source={product.image} size={58} zoom={4.1} radius={10} />
+                  {product.zoomed ? (
+                    <ZoomedImage source={product.image} size={58} zoom={4.1} radius={10} />
+                  ) : (
+                    <Image
+                      source={product.image}
+                      style={{ width: 58, height: 58, borderRadius: 10, backgroundColor: Colors.white }}
+                      resizeMode="contain"
+                    />
+                  )}
                   <View style={styles.info}>
                     <Text style={styles.name}>{product.name}</Text>
                     <Text style={styles.unit}>{product.unit}</Text>

@@ -1,13 +1,46 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 
-import { HeaderBar, PrimaryButton, RadioCircle } from '@/components/bgo/SharedUI';
+import {
+  ArrowRightIcon,
+  BgoBrandMark,
+  CheckIcon,
+} from '@/components/bgo/Icons';
 import { useApp } from '@/context/AppContext';
-import { SERVICE_OPTIONS } from '@/data/bgo';
+import { SERVICE_OPTIONS, type ServiceRole } from '@/data/bgo';
 import { Colors, Radii, Shadows } from '@/theme/bgo';
+
+const ROLE_META: Record<
+  ServiceRole,
+  { badge: string; badgeBg: string; badgeText: string; perks: string; cta: string }
+> = {
+  customer: {
+    badge: 'Most Popular',
+    badgeBg: '#dcf6d8',
+    badgeText: '#146c2e',
+    perks: '10-min delivery · Best local prices',
+    cta: 'Continue as Customer',
+  },
+  agent: {
+    badge: 'Earn Daily',
+    badgeBg: '#fff3c4',
+    badgeText: '#8a5a00',
+    perks: 'Flexible hours · Weekly payouts',
+    cta: 'Continue as Delivery Agent',
+  },
+  vendor: {
+    badge: 'Grow Sales',
+    badgeBg: '#e4f0ff',
+    badgeText: '#184e9a',
+    perks: 'Easy catalog · Instant local orders',
+    cta: 'Continue as Vendor',
+  },
+};
 
 export default function ChooseServiceScreen() {
   const { selectedService, setSelectedService, setAgentModalOpen, showToast } = useApp();
@@ -19,142 +52,328 @@ export default function ChooseServiceScreen() {
     } else if (selectedService === 'customer') {
       router.push('/login');
     } else {
-      showToast('Vendor next steps will be added next.');
+      showToast('Vendor onboarding will be added next.');
     }
   };
 
+  // Show Customer first as the primary highlight, then Delivery Agent, then Vendor
+  const orderedRoles = [
+    SERVICE_OPTIONS.find((r) => r.id === 'customer')!,
+    SERVICE_OPTIONS.find((r) => r.id === 'agent')!,
+    SERVICE_OPTIONS.find((r) => r.id === 'vendor')!,
+  ];
+
+  const activeMeta = ROLE_META[selectedService];
+
   return (
     <View style={styles.root}>
-      <HeaderBar title="Choose your service" onBack={() => router.replace('/onboarding')} />
-      <LinearGradient
-        colors={[Colors.tintBannerTop, Colors.white, Colors.canvasGreen]}
-        locations={[0, 0.25, 1]}
-        style={styles.flex}>
-        <ScrollView
-          contentContainerStyle={[
-            styles.content,
-            { paddingBottom: Math.max(insets.bottom, 16) + 20 },
-          ]}>
-          <Text style={styles.eyebrow}>WELCOME TO B-GO</Text>
-          <Text style={styles.heading}>How would you like to use B-GO?</Text>
-          <Text style={styles.sub}>Select the option that works for you.</Text>
+      <StatusBar style="light" />
 
-          <View style={styles.cardList}>
-            {SERVICE_OPTIONS.map((item) => {
-              const selected = selectedService === item.id;
-              return (
-                <Pressable
-                  key={item.id}
-                  onPress={() => setSelectedService(item.id)}
-                  style={({ pressed }) => [
-                    styles.card,
-                    selected ? styles.cardSelected : Shadows.card,
-                    pressed && styles.pressed,
-                  ]}>
-                  <View style={styles.thumbWrap}>
-                    <Image source={item.image} style={styles.thumb} resizeMode="contain" />
-                  </View>
-                  <View style={styles.cardBody}>
+      <ScrollView
+        style={styles.flex}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}>
+        {/* Curved Emerald Hero Header */}
+        <View style={styles.headerWrap}>
+          <LinearGradient
+            colors={[Colors.heroHeaderStart, Colors.heroHeaderMid, Colors.green]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0.9 }}
+            style={[styles.headerGrad, { paddingTop: Math.max(insets.top, 14) + 12 }]}>
+            <View style={styles.brandRow}>
+              <BgoBrandMark width={34} height={27} />
+              <Text style={styles.brandWord}>B-GO</Text>
+              <View style={styles.locationChip}>
+                <Text style={styles.locationChipText}>Rajampeta</Text>
+              </View>
+            </View>
+
+            <Text style={styles.eyebrow}>WELCOME TO B-GO</Text>
+            <Text style={styles.heading}>How would you like{'\n'}to use B-GO?</Text>
+            <Text style={styles.headerSub}>
+              Choose your role to get started with fast doorstep delivery.
+            </Text>
+          </LinearGradient>
+
+          <Svg
+            width="100%"
+            height={28}
+            viewBox="0 0 360 28"
+            preserveAspectRatio="none"
+            style={styles.wave}>
+            <Path d="M0 0 Q180 34 360 0 L360 28 L0 28 Z" fill="#f5faf6" />
+          </Svg>
+        </View>
+
+        {/* Role Cards */}
+        <View style={styles.cardsWrap}>
+          {orderedRoles.map((item) => {
+            const selected = selectedService === item.id;
+            const meta = ROLE_META[item.id];
+            return (
+              <Pressable
+                key={item.id}
+                onPress={() => setSelectedService(item.id)}
+                accessibilityRole="radio"
+                accessibilityState={{ selected }}
+                style={({ pressed }) => [
+                  styles.card,
+                  selected ? styles.cardSelected : Shadows.card,
+                  pressed && styles.pressed,
+                ]}>
+                <View style={[styles.thumbWrap, selected && styles.thumbWrapSelected]}>
+                  <Image source={item.image} style={styles.thumb} resizeMode="contain" />
+                </View>
+
+                <View style={styles.cardBody}>
+                  <View style={styles.titleBadgeRow}>
                     <Text style={styles.cardTitle}>{item.title}</Text>
-                    <Text style={styles.cardSub}>{item.subtitle}</Text>
                   </View>
-                  <View style={styles.radioWrap}>
-                    <RadioCircle selected={selected} />
+                  <View style={[styles.roleBadge, { backgroundColor: meta.badgeBg }]}>
+                    <Text style={[styles.roleBadgeText, { color: meta.badgeText }]}>
+                      {meta.badge}
+                    </Text>
                   </View>
-                </Pressable>
-              );
-            })}
-          </View>
+                  <Text style={styles.cardSub}>{item.subtitle}</Text>
+                  <Text style={styles.cardPerks}>{meta.perks}</Text>
+                </View>
 
-          <PrimaryButton label="Next →" onPress={handleNext} style={styles.nextBtn} />
-        </ScrollView>
-      </LinearGradient>
+                <View style={[styles.checkCircle, selected && styles.checkCircleActive]}>
+                  {selected ? <CheckIcon size={13} color={Colors.white} strokeWidth={3} /> : null}
+                </View>
+              </Pressable>
+            );
+          })}
+
+          <View style={styles.trustRow}>
+            <Text style={styles.trustText}>Trusted by local shops &amp; riders across Rajampeta</Text>
+          </View>
+        </View>
+      </ScrollView>
+
+      {/* Sticky Bottom CTA */}
+      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) + 8 }]}>
+        <Pressable
+          onPress={handleNext}
+          style={({ pressed }) => [styles.ctaWrap, Shadows.cta, pressed && styles.pressed]}>
+          <LinearGradient
+            colors={[Colors.greenStart, Colors.heroHeaderStart]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0.4 }}
+            style={styles.ctaGrad}>
+            <Text style={styles.ctaText}>{activeMeta.cta}</Text>
+            <ArrowRightIcon size={16} color={Colors.white} strokeWidth={2.6} />
+          </LinearGradient>
+        </Pressable>
+        <Text style={styles.footerNote}>You can always switch roles later from Settings.</Text>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: Colors.white },
+  root: {
+    flex: 1,
+    backgroundColor: '#f5faf6',
+  },
   flex: { flex: 1 },
-  content: {
-    paddingHorizontal: 18,
-    paddingTop: 22,
-    gap: 10,
+  scrollContent: {
+    paddingBottom: 110,
+  },
+  headerWrap: {
+    position: 'relative',
+    backgroundColor: Colors.green,
+  },
+  headerGrad: {
+    paddingHorizontal: 20,
+    paddingBottom: 42,
+    gap: 8,
+  },
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 10,
+  },
+  brandWord: {
+    fontSize: 22,
+    fontWeight: '900',
+    fontStyle: 'italic',
+    color: Colors.brandYellow,
+    letterSpacing: -0.5,
+  },
+  locationChip: {
+    marginLeft: 'auto',
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    paddingHorizontal: 11,
+    paddingVertical: 5,
+    borderRadius: Radii.pill,
+  },
+  locationChipText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: Colors.white,
   },
   eyebrow: {
-    fontSize: 11.5,
+    fontSize: 11,
     fontWeight: '800',
-    color: Colors.green,
-    letterSpacing: 0.6,
+    color: '#d9f83f',
+    letterSpacing: 1,
+    marginTop: 2,
   },
   heading: {
-    fontSize: 27,
-    fontWeight: '800',
-    color: Colors.deepHeading,
+    fontSize: 28,
+    fontWeight: '900',
+    color: Colors.white,
     letterSpacing: -0.6,
     lineHeight: 33,
   },
-  sub: {
+  headerSub: {
     fontSize: 13.5,
-    color: '#738178',
-    marginBottom: 8,
+    color: 'rgba(232, 252, 238, 0.88)',
+    lineHeight: 19,
   },
-  cardList: {
+  wave: {
+    position: 'absolute',
+    bottom: -1,
+    left: 0,
+    right: 0,
+  },
+  cardsWrap: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
     gap: 14,
   },
   card: {
-    minHeight: 122,
-    borderRadius: Radii.xl,
-    borderWidth: 1,
-    borderColor: Colors.border,
     backgroundColor: Colors.white,
-    paddingHorizontal: 14,
-    paddingVertical: 14,
+    borderRadius: 18,
+    borderWidth: 1.2,
+    borderColor: '#e4eee7',
+    padding: 14,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
   },
   cardSelected: {
-    borderWidth: 1.8,
+    borderWidth: 2,
     borderColor: Colors.green,
-    backgroundColor: Colors.tintGreenSelected,
+    backgroundColor: '#f1fbf3',
+    shadowColor: Colors.green,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.14,
+    shadowRadius: 14,
+    elevation: 4,
   },
   thumbWrap: {
-    width: 92,
-    height: 92,
-    borderRadius: 14,
-    overflow: 'hidden',
-    backgroundColor: '#f6fbf7',
+    width: 86,
+    height: 86,
+    borderRadius: 16,
+    backgroundColor: '#f6faf7',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  thumbWrapSelected: {
+    backgroundColor: Colors.white,
   },
   thumb: {
-    width: 88,
-    height: 88,
+    width: 80,
+    height: 80,
   },
   cardBody: {
     flex: 1,
     gap: 4,
   },
+  titleBadgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   cardTitle: {
-    fontSize: 17,
+    fontSize: 17.5,
     fontWeight: '800',
     color: Colors.ink,
     letterSpacing: -0.2,
   },
-  cardSub: {
-    fontSize: 13,
-    color: Colors.muted,
-    lineHeight: 18,
-  },
-  radioWrap: {
+  roleBadge: {
     alignSelf: 'flex-start',
-    paddingTop: 2,
+    paddingHorizontal: 8,
+    paddingVertical: 2.5,
+    borderRadius: Radii.pill,
   },
-  nextBtn: {
-    marginTop: 14,
+  roleBadgeText: {
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.2,
   },
-  pressed: {
-    opacity: 0.9,
+  cardSub: {
+    fontSize: 12.5,
+    color: Colors.textBody,
+    fontWeight: '600',
+    marginTop: 1,
   },
+  cardPerks: {
+    fontSize: 11,
+    color: Colors.muted,
+    fontWeight: '500',
+  },
+  checkCircle: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 1.8,
+    borderColor: '#c3cec6',
+    backgroundColor: Colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'flex-start',
+    marginTop: 2,
+  },
+  checkCircleActive: {
+    borderColor: Colors.green,
+    backgroundColor: Colors.green,
+  },
+  trustRow: {
+    alignItems: 'center',
+    marginTop: 6,
+  },
+  trustText: {
+    fontSize: 12,
+    color: Colors.muted,
+    fontWeight: '600',
+  },
+  footer: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: Colors.white,
+    borderTopWidth: 1,
+    borderTopColor: '#e9efeb',
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    gap: 8,
+  },
+  ctaWrap: {
+    borderRadius: 14,
+    overflow: 'hidden',
+  },
+  ctaGrad: {
+    height: 52,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  ctaText: {
+    fontSize: 15.5,
+    fontWeight: '800',
+    color: Colors.white,
+  },
+  footerNote: {
+    textAlign: 'center',
+    fontSize: 11.5,
+    color: Colors.muted,
+  },
+  pressed: { opacity: 0.88 },
 });

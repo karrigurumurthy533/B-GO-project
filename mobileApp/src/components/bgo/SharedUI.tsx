@@ -24,6 +24,7 @@ import {
   OrdersNavIcon,
   ProfileNavIcon,
   SearchIcon,
+  ShoppingCartIcon,
 } from '@/components/bgo/Icons';
 import { useApp } from '@/context/AppContext';
 import { BgoImages } from '@/data/bgo';
@@ -264,30 +265,73 @@ export function RiderAvatar({ size = 54 }: { size?: number }) {
 export function BottomNav() {
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
-  const items = [
+  const { itemCount } = useApp();
+
+  const leftItems = [
     { key: 'home', label: 'Home', route: '/home' as const, Icon: HomeNavIcon },
+    { key: 'categories', label: 'Categories', route: '/categories' as const, Icon: GridNavIcon },
+  ];
+  const rightItems = [
     { key: 'orders', label: 'Orders', route: '/orders' as const, Icon: OrdersNavIcon },
-    { key: 'help', label: 'Help', route: '/help' as const, Icon: HelpNavIcon },
     { key: 'profile', label: 'Profile', route: '/profile' as const, Icon: ProfileNavIcon },
   ];
 
+  const renderTab = ({
+    key,
+    label,
+    route,
+    Icon,
+  }: {
+    key: string;
+    label: string;
+    route: '/home' | '/categories' | '/orders' | '/help' | '/profile';
+    Icon: typeof HomeNavIcon;
+  }) => {
+    const active = pathname === route;
+    const color = active ? Colors.greenDark : Colors.textNav;
+    return (
+      <Pressable
+        key={key}
+        onPress={() => {
+          if (!active) router.navigate(route);
+        }}
+        style={styles.navItem}>
+        <Icon size={20} color={color} strokeWidth={active ? 2.2 : 1.85} />
+        <Text style={[styles.navLabel, active && styles.navLabelActive]} numberOfLines={1}>
+          {label}
+        </Text>
+      </Pressable>
+    );
+  };
+
   return (
-    <View style={[styles.bottomNav, { paddingBottom: Math.max(insets.bottom, 8) }]}>
-      {items.map(({ key, label, route, Icon }) => {
-        const active = pathname === route;
-        const color = active ? Colors.greenDark : Colors.textNav;
-        return (
+    <View style={[styles.bottomNavOuter, { paddingBottom: Math.max(insets.bottom, 8) }]}>
+      <View style={styles.bottomNavRow}>
+        {leftItems.map(renderTab)}
+
+        <View style={styles.navCenterSlot}>
           <Pressable
-            key={key}
-            onPress={() => {
-              if (!active) router.navigate(route);
-            }}
-            style={styles.navItem}>
-            <Icon size={21} color={color} strokeWidth={active ? 2.15 : 1.85} />
-            <Text style={[styles.navLabel, active && styles.navLabelActive]}>{label}</Text>
+            onPress={() => router.push('/cart')}
+            accessibilityLabel="Open cart"
+            style={({ pressed }) => [styles.cartFabWrap, pressed && styles.pressed]}>
+            <LinearGradient
+              colors={[Colors.greenStart, Colors.heroHeaderStart]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0.4, y: 1 }}
+              style={styles.cartFab}>
+              <ShoppingCartIcon size={23} color={Colors.white} strokeWidth={2.1} />
+            </LinearGradient>
+            {itemCount > 0 ? (
+              <View style={styles.cartFabBadge}>
+                <Text style={styles.cartFabBadgeText}>{itemCount > 99 ? '99+' : itemCount}</Text>
+              </View>
+            ) : null}
           </Pressable>
-        );
-      })}
+          <Text style={[styles.navLabel, styles.cartFabLabel]}>Cart</Text>
+        </View>
+
+        {rightItems.map(renderTab)}
+      </View>
     </View>
   );
 }
@@ -545,21 +589,79 @@ const styles = StyleSheet.create({
     borderColor: Colors.white,
     ...Shadows.backBtn,
   },
-  bottomNav: {
-    flexDirection: 'row',
+  bottomNavOuter: {
     backgroundColor: Colors.white,
     borderTopWidth: 1,
     borderTopColor: Colors.borderLight,
-    paddingTop: 8,
+    paddingTop: 6,
+    shadowColor: '#0b291b',
+    shadowOffset: { width: 0, height: -3 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 10,
+  },
+  bottomNavRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    paddingHorizontal: 4,
   },
   navItem: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 3,
+    gap: 2,
+    paddingBottom: 2,
+  },
+  navCenterSlot: {
+    flex: 1.1,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    marginTop: -22,
+  },
+  cartFabWrap: {
+    position: 'relative',
+  },
+  cartFab: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 3,
+    borderColor: Colors.white,
+    shadowColor: '#06361e',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.28,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  cartFabBadge: {
+    position: 'absolute',
+    top: -1,
+    right: -1,
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: Colors.badgeRed,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+    borderWidth: 1.5,
+    borderColor: Colors.white,
+  },
+  cartFabBadgeText: {
+    color: Colors.white,
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  cartFabLabel: {
+    marginTop: 2,
+    color: Colors.greenDark,
+    fontWeight: '700',
+    paddingBottom: 2,
   },
   navLabel: {
-    fontSize: 10.5,
+    fontSize: 10,
     fontWeight: '600',
     color: Colors.textNav,
   },

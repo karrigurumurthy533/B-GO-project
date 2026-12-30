@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CartBoxIcon } from '@/components/bgo/Icons';
@@ -12,7 +12,7 @@ import {
   ZoomedImage,
 } from '@/components/bgo/SharedUI';
 import { useApp } from '@/context/AppContext';
-import { DEMO_PRODUCTS } from '@/data/bgo';
+import { ALL_PRODUCTS } from '@/data/bgo';
 import { Colors, Shadows } from '@/theme/bgo';
 
 export default function ProductsScreen() {
@@ -20,11 +20,20 @@ export default function ProductsScreen() {
   const [query, setQuery] = useState('');
   const insets = useSafeAreaInsets();
 
+  const categoryProducts = useMemo(() => {
+    const matched = ALL_PRODUCTS.filter(
+      (p) => p.category.toLowerCase() === activeCategory.toLowerCase(),
+    );
+    return matched.length > 0 ? matched : ALL_PRODUCTS.filter((p) => p.category === 'Groceries');
+  }, [activeCategory]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return DEMO_PRODUCTS;
-    return DEMO_PRODUCTS.filter((p) => p.name.toLowerCase().includes(q));
-  }, [query]);
+    if (!q) return categoryProducts;
+    return categoryProducts.filter(
+      (p) => p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q),
+    );
+  }, [query, categoryProducts]);
 
   return (
     <View style={styles.root}>
@@ -62,12 +71,32 @@ export default function ProductsScreen() {
           {filtered.map((item) => {
             const qty = cart[item.id] ?? 0;
             return (
-              <View key={item.id} style={[styles.rowCard, Shadows.card]}>
-                <ZoomedImage source={item.image} size={58} zoom={4.1} radius={10} />
+              <Pressable
+                key={item.id}
+                onPress={() =>
+                  router.push({ pathname: '/product-detail', params: { id: item.id } })
+                }
+                style={[styles.rowCard, Shadows.card]}>
+                {item.zoomed ? (
+                  <ZoomedImage source={item.image} size={68} zoom={4.1} radius={10} />
+                ) : (
+                  <Image source={item.image} style={styles.photo} resizeMode="contain" />
+                )}
                 <View style={styles.info}>
                   <Text style={styles.name}>{item.name}</Text>
                   <Text style={styles.unit}>{item.unit}</Text>
-                  <Text style={styles.price}>₹{item.price}</Text>
+                  <Text style={styles.desc} numberOfLines={2}>
+                    {item.description}
+                  </Text>
+                  <View style={styles.priceRow}>
+                    <Text style={styles.price}>₹{item.price}</Text>
+                    {item.mrp ? <Text style={styles.mrp}>₹{item.mrp}</Text> : null}
+                    {item.discountPct ? (
+                      <View style={styles.discountBadge}>
+                        <Text style={styles.discountText}>{item.discountPct}% OFF</Text>
+                      </View>
+                    ) : null}
+                  </View>
                 </View>
                 {qty > 0 ? (
                   <QtyStepper
@@ -79,10 +108,10 @@ export default function ProductsScreen() {
                   <Pressable
                     onPress={() => incItem(item.id)}
                     style={({ pressed }) => [styles.addBtn, pressed && styles.pressed]}>
-                    <Text style={styles.addBtnText}>ADD</Text>
+                    <Text style={styles.addBtnText}>Add +</Text>
                   </Pressable>
                 )}
-              </View>
+              </Pressable>
             );
           })}
         </View>
@@ -123,7 +152,7 @@ const styles = StyleSheet.create({
     minWidth: 17,
     height: 17,
     borderRadius: 8.5,
-    backgroundColor: Colors.green,
+    backgroundColor: Colors.badgeRed,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 3,
@@ -157,6 +186,12 @@ const styles = StyleSheet.create({
     borderColor: Colors.borderLight,
     padding: 12,
   },
+  photo: {
+    width: 68,
+    height: 68,
+    borderRadius: 10,
+    backgroundColor: Colors.white,
+  },
   info: {
     flex: 1,
     gap: 2,
@@ -167,27 +202,52 @@ const styles = StyleSheet.create({
     color: Colors.ink,
   },
   unit: {
-    fontSize: 12,
+    fontSize: 11.5,
+    fontWeight: '600',
     color: Colors.muted,
   },
+  desc: {
+    fontSize: 11.5,
+    color: Colors.textSub,
+    lineHeight: 15,
+  },
+  priceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 3,
+  },
   price: {
-    fontSize: 14,
+    fontSize: 14.5,
     fontWeight: '800',
     color: Colors.ink,
-    marginTop: 2,
+  },
+  mrp: {
+    fontSize: 12,
+    color: Colors.mutedLight,
+    textDecorationLine: 'line-through',
+  },
+  discountBadge: {
+    backgroundColor: Colors.discountBg,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 5,
+  },
+  discountText: {
+    fontSize: 9.5,
+    fontWeight: '800',
+    color: Colors.discountText,
   },
   addBtn: {
-    borderWidth: 1,
-    borderColor: Colors.borderSelected,
-    backgroundColor: Colors.white,
-    paddingHorizontal: 18,
+    backgroundColor: Colors.addBtnStart,
+    paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: 9,
   },
   addBtnText: {
     fontSize: 12.5,
     fontWeight: '800',
-    color: Colors.greenDark,
+    color: Colors.white,
   },
   footer: {
     flexDirection: 'row',

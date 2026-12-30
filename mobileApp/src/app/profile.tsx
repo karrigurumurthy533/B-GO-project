@@ -4,48 +4,86 @@ import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import {
-  CardIcon,
+  BellIcon,
+  CardStackIcon,
+  ChatDotsIcon,
   ChevronRightIcon,
-  CrosshairIcon,
-  DocIcon,
-  HelpNavIcon,
-  LogoutIcon,
+  GiftBoxIcon,
+  HeartIcon,
+  InfoCircleIcon,
   PinOutlineIcon,
+  ProfileSilhouetteIcon,
+  RefundIcon,
+  ShoppingBagIcon,
+  StarOutlineIcon,
+  UserCircleIcon,
+  WalletIcon,
 } from '@/components/bgo/Icons';
-import { BottomNav, HeaderBar, RiderAvatar } from '@/components/bgo/SharedUI';
+import { BottomNav, HeaderBar } from '@/components/bgo/SharedUI';
 import { useApp } from '@/context/AppContext';
-import { Colors, Radii, Shadows } from '@/theme/bgo';
+import { Colors, Shadows } from '@/theme/bgo';
 
-function MenuRow({
+function formatDisplayPhone(raw: string): string {
+  const digits = raw.replace(/\D/g, '').slice(-10);
+  if (digits.length !== 10) return `+91 ${digits || '98765 43210'}`;
+  return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+}
+
+function QuickTile({
   icon,
   label,
   onPress,
-  danger = false,
-  last = false,
 }: {
   icon: React.ReactNode;
   label: string;
   onPress: () => void;
-  danger?: boolean;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [styles.quickTile, Shadows.card, pressed && styles.pressed]}>
+      {icon}
+      <Text style={styles.quickTileLabel}>{label}</Text>
+    </Pressable>
+  );
+}
+
+function InfoRow({
+  icon,
+  label,
+  sublabel,
+  rightValue,
+  onPress,
+  last = false,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  sublabel?: string;
+  rightValue?: string;
+  onPress: () => void;
   last?: boolean;
 }) {
   return (
     <Pressable
       onPress={onPress}
       style={({ pressed }) => [
-        styles.menuRow,
-        !last && styles.menuRowBorder,
-        pressed && styles.pressed,
+        styles.row,
+        !last && styles.rowBorder,
+        pressed && styles.pressedRow,
       ]}>
-      <View style={[styles.menuIconWrap, danger && styles.menuIconDanger]}>{icon}</View>
-      <Text style={[styles.menuLabel, danger && styles.menuLabelDanger]}>{label}</Text>
-      <ChevronRightIcon size={16} color={danger ? Colors.danger : Colors.mutedLight} />
+      <View style={styles.rowIcon}>{icon}</View>
+      <View style={styles.rowBody}>
+        <Text style={styles.rowLabel}>{label}</Text>
+        {sublabel ? <Text style={styles.rowSub}>{sublabel}</Text> : null}
+      </View>
+      {rightValue ? <Text style={styles.rowValue}>{rightValue}</Text> : null}
+      <ChevronRightIcon size={17} color="#6b7770" strokeWidth={2.1} />
     </Pressable>
   );
 }
 
 export default function ProfileScreen() {
-  const { profile, maskedPhone, resetCart, showToast } = useApp();
+  const { profile, resetCart, showToast } = useApp();
 
   const handleLogout = () => {
     resetCart();
@@ -55,83 +93,143 @@ export default function ProfileScreen() {
 
   return (
     <View style={styles.root}>
-      <HeaderBar title="My Profile" onBack={() => router.navigate('/home')} />
+      <HeaderBar title="Profile" onBack={() => router.navigate('/home')} />
 
       <ScrollView
         style={styles.flex}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}>
-        <LinearGradient
-          colors={[Colors.tintGreenSoft, Colors.tintGreenLight]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0.4 }}
-          style={styles.heroCard}>
-          <RiderAvatar size={60} />
+        {/* User Identity Header */}
+        <Pressable
+          onPress={() => router.push('/edit-profile')}
+          style={({ pressed }) => [styles.identityRow, pressed && styles.pressed]}>
+          <LinearGradient
+            colors={[Colors.greenEnd, Colors.heroHeaderStart]}
+            start={{ x: 0.2, y: 0 }}
+            end={{ x: 0.8, y: 1 }}
+            style={styles.avatar}>
+            <ProfileSilhouetteIcon size={34} color={Colors.white} />
+          </LinearGradient>
           <View style={styles.flex}>
-            <Text style={styles.name}>{profile.name}</Text>
-            <Text style={styles.phone}>{maskedPhone}</Text>
+            <Text style={styles.userName} numberOfLines={1}>
+              {profile.name}
+            </Text>
+            <Text style={styles.userPhone}>{formatDisplayPhone(profile.phone)}</Text>
           </View>
-          <Pressable
-            onPress={() => router.push('/edit-profile')}
-            style={[styles.editBtn, Shadows.card]}>
-            <Text style={styles.editText}>Edit</Text>
-          </Pressable>
-        </LinearGradient>
+        </Pressable>
 
-        <View style={[styles.locPill, Shadows.card]}>
-          <CrosshairIcon size={15} color={Colors.green} />
-          <Text style={styles.locText} numberOfLines={1}>
-            {profile.address}
-          </Text>
-        </View>
-
-        <Text style={styles.sectionLabel}>YOUR ACCOUNT</Text>
-        <View style={[styles.groupCard, Shadows.card]}>
-          <MenuRow
-            icon={<DocIcon size={18} color={Colors.green} />}
-            label="My orders"
+        {/* 3 Quick Action Tiles */}
+        <View style={styles.quickRow}>
+          <QuickTile
+            icon={<ShoppingBagIcon size={23} color={Colors.ink} />}
+            label={'Your\nOrders'}
             onPress={() => router.push('/orders')}
           />
-          <MenuRow
-            icon={<PinOutlineIcon size={18} color={Colors.green} />}
-            label="Saved addresses"
-            onPress={() => showToast('Saved addresses (demo)')}
+          <QuickTile
+            icon={<ChatDotsIcon size={23} color={Colors.ink} />}
+            label={'Help &\nSupport'}
+            onPress={() => router.push('/help')}
           />
-          <MenuRow
-            icon={<CardIcon size={18} color={Colors.green} />}
-            label="Payment methods"
+          <QuickTile
+            icon={<HeartIcon size={22} color={Colors.ink} strokeWidth={1.85} />}
+            label={'Your\nWishlist'}
+            onPress={() => showToast('Your wishlist (demo)')}
+          />
+        </View>
+
+        {/* Money Center */}
+        <Text style={styles.sectionTitle}>Money Center</Text>
+        <View style={[styles.card, Shadows.card]}>
+          <InfoRow
+            icon={<WalletIcon size={21} color={Colors.ink} />}
+            label="B-GO Cash & Gift Card"
+            rightValue="₹0"
+            onPress={() => showToast('B-GO Cash balance: ₹0 (demo)')}
+            last
+          />
+        </View>
+
+        {/* Your Information */}
+        <Text style={styles.sectionTitle}>Your Information</Text>
+        <View style={[styles.card, Shadows.card]}>
+          <InfoRow
+            icon={<ChatDotsIcon size={20} color={Colors.ink} />}
+            label="Review & Earn"
+            onPress={() => showToast('Review & Earn rewards coming soon (demo)')}
+          />
+          <InfoRow
+            icon={<RefundIcon size={20} color={Colors.ink} />}
+            label="Your Refunds"
+            onPress={() => showToast('No refunds yet (demo)')}
+          />
+          <InfoRow
+            icon={<HeartIcon size={20} color={Colors.ink} strokeWidth={1.85} />}
+            label="Your Wishlist"
+            onPress={() => showToast('Your wishlist (demo)')}
+          />
+          <InfoRow
+            icon={<CardStackIcon size={20} color={Colors.ink} />}
+            label="E-Gift Cards"
+            onPress={() => showToast('E-Gift Cards coming soon (demo)')}
+          />
+          <InfoRow
+            icon={<ChatDotsIcon size={20} color={Colors.ink} />}
+            label="Help & Support"
+            onPress={() => router.push('/help')}
+          />
+          <InfoRow
+            icon={<PinOutlineIcon size={20} color={Colors.ink} strokeWidth={1.85} />}
+            label="Saved Addresses"
+            sublabel="1 Address"
+            onPress={() => router.push('/edit-profile')}
+          />
+          <InfoRow
+            icon={<UserCircleIcon size={20} color={Colors.ink} />}
+            label="Edit Profile"
+            onPress={() => router.push('/edit-profile')}
+          />
+          <InfoRow
+            icon={<GiftBoxIcon size={20} color={Colors.ink} />}
+            label="Rewards"
+            onPress={() => showToast('Rewards & coupons (demo)')}
+          />
+          <InfoRow
+            icon={<CardStackIcon size={20} color={Colors.ink} />}
+            label="Payment Management"
             onPress={() => showToast('Payment methods (demo)')}
             last
           />
         </View>
 
-        <Text style={styles.sectionLabel}>SUPPORT</Text>
-        <View style={[styles.groupCard, Shadows.card]}>
-          <MenuRow
-            icon={<HelpNavIcon size={18} color={Colors.green} />}
-            label="Help & support"
-            onPress={() => router.push('/help')}
+        {/* Other Information */}
+        <Text style={styles.sectionTitle}>Other Information</Text>
+        <View style={[styles.card, Shadows.card]}>
+          <InfoRow
+            icon={<StarOutlineIcon size={20} color={Colors.ink} />}
+            label="Suggest Products"
+            onPress={() => showToast('Suggest a product (demo)')}
           />
-          <MenuRow
-            icon={<DocIcon size={18} color={Colors.green} />}
-            label="Terms & privacy"
-            onPress={() => showToast('Terms & privacy (demo)')}
+          <InfoRow
+            icon={<BellIcon size={20} color={Colors.ink} strokeWidth={1.85} />}
+            label="Notifications"
+            onPress={() => router.push('/notifications')}
+          />
+          <InfoRow
+            icon={<InfoCircleIcon size={20} color={Colors.ink} />}
+            label="General Info"
+            onPress={() => showToast('Terms, privacy & app info (demo)')}
             last
           />
         </View>
 
-        <Text style={styles.sectionLabel}>MORE</Text>
-        <View style={[styles.groupCard, Shadows.card]}>
-          <MenuRow
-            icon={<LogoutIcon size={18} color={Colors.danger} />}
-            label="Log out"
-            onPress={handleLogout}
-            danger
-            last
-          />
-        </View>
+        {/* Log Out */}
+        <Pressable
+          onPress={handleLogout}
+          style={({ pressed }) => [styles.logoutBtn, Shadows.card, pressed && styles.pressed]}>
+          <Text style={styles.logoutText}>Log Out</Text>
+        </Pressable>
 
-        <Text style={styles.version}>B-GO · Version 1.0</Text>
+        <Text style={styles.version}>App version 1.0.0</Text>
       </ScrollView>
 
       <BottomNav />
@@ -140,113 +238,139 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: Colors.canvas },
+  root: {
+    flex: 1,
+    backgroundColor: '#f5f7f6',
+  },
   flex: { flex: 1 },
   content: {
     paddingHorizontal: 14,
-    paddingTop: 14,
-    paddingBottom: 24,
-    gap: 12,
+    paddingTop: 18,
+    paddingBottom: 26,
+    gap: 14,
   },
-  heroCard: {
+  identityRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: Colors.borderGreen,
-    padding: 16,
+    marginBottom: 4,
   },
-  name: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: Colors.ink,
-  },
-  phone: {
-    fontSize: 13,
-    color: Colors.muted,
-    marginTop: 2,
-  },
-  editBtn: {
-    backgroundColor: Colors.white,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: Radii.sm,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
-  },
-  editText: {
-    fontSize: 12.5,
-    fontWeight: '800',
-    color: Colors.greenDark,
-  },
-  locPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: Colors.white,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
-    paddingHorizontal: 12,
-    paddingVertical: 11,
-  },
-  locText: {
-    flex: 1,
-    fontSize: 12.5,
-    fontWeight: '600',
-    color: Colors.inkSoft,
-  },
-  sectionLabel: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: Colors.muted,
-    letterSpacing: 0.6,
-    marginTop: 4,
-  },
-  groupCard: {
-    backgroundColor: Colors.white,
-    borderRadius: 15,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
-    overflow: 'hidden',
-  },
-  menuRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 13,
-  },
-  menuRowBorder: {
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.borderLight,
-  },
-  menuIconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: Colors.tintGreen,
+  avatar: {
+    width: 58,
+    height: 58,
+    borderRadius: 29,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  menuIconDanger: {
-    backgroundColor: Colors.dangerBg,
+  userName: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: Colors.ink,
+    letterSpacing: -0.3,
   },
-  menuLabel: {
+  userPhone: {
+    fontSize: 13.5,
+    fontWeight: '500',
+    color: Colors.muted,
+    marginTop: 2,
+  },
+  quickRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  quickTile: {
     flex: 1,
-    fontSize: 14,
+    backgroundColor: Colors.white,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#eaefec',
+    paddingVertical: 16,
+    paddingHorizontal: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  quickTileLabel: {
+    fontSize: 12.5,
     fontWeight: '700',
     color: Colors.ink,
+    textAlign: 'center',
+    lineHeight: 16,
   },
-  menuLabelDanger: {
-    color: Colors.danger,
+  sectionTitle: {
+    fontSize: 16.5,
+    fontWeight: '800',
+    color: Colors.ink,
+    letterSpacing: -0.2,
+    marginTop: 6,
+    marginBottom: -4,
+    paddingHorizontal: 2,
+  },
+  card: {
+    backgroundColor: Colors.white,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#eaefec',
+    overflow: 'hidden',
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 15,
+    paddingVertical: 15,
+    gap: 13,
+  },
+  rowBorder: {
+    borderBottomWidth: 1,
+    borderBottomColor: '#edf1ee',
+  },
+  rowIcon: {
+    width: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rowBody: {
+    flex: 1,
+    gap: 2,
+  },
+  rowLabel: {
+    fontSize: 14.5,
+    fontWeight: '600',
+    color: Colors.ink,
+  },
+  rowSub: {
+    fontSize: 12,
+    color: Colors.muted,
+    fontWeight: '500',
+  },
+  rowValue: {
+    fontSize: 14.5,
+    fontWeight: '800',
+    color: Colors.ink,
+    marginRight: 4,
+  },
+  logoutBtn: {
+    marginTop: 6,
+    height: 50,
+    borderRadius: 14,
+    backgroundColor: Colors.white,
+    borderWidth: 1,
+    borderColor: '#e2e8e4',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logoutText: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: Colors.ink,
   },
   version: {
     textAlign: 'center',
-    fontSize: 12,
-    color: Colors.mutedLight,
-    marginTop: 6,
+    fontSize: 12.5,
+    color: Colors.muted,
+    fontWeight: '500',
+    marginTop: 2,
   },
   pressed: { opacity: 0.85 },
+  pressedRow: { backgroundColor: '#f6faf7' },
 });

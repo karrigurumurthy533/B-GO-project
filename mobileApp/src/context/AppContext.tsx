@@ -106,7 +106,7 @@ const DEFAULT_AGENT_DRAFT: AgentDraft = {
 const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [selectedService, setSelectedService] = useState<ServiceRole>('agent');
+  const [selectedService, setSelectedService] = useState<ServiceRole>('customer');
   const [phone, setPhoneState] = useState('9876543210');
   const [profile, setProfile] = useState<ProfileState>(DEFAULT_PROFILE);
   const [activeCategory, setActiveCategory] = useState('Groceries');
