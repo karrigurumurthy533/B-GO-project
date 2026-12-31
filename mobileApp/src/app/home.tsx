@@ -317,7 +317,7 @@ function GridProductSection({
 }
 
 function PromoCardsCarousel() {
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const indexRef = useRef(0);
   const interval = 152;
 
@@ -370,7 +370,7 @@ export default function HomeScreen() {
   const [slideIndex, setSlideIndex] = useState(0);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const categoryScrollRef = useRef<ScrollView>(null);
+  const categoryScrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const categoryIndexRef = useRef(0);
   const offerBadgeScale = useRef(new Animated.Value(1)).current;
 
