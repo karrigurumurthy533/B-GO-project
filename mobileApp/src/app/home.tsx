@@ -1,8 +1,9 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useMemo, useRef, useState, type ComponentRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
+  Animated,
   Image,
   NativeScrollEvent,
   NativeSyntheticEvent,
@@ -24,7 +25,7 @@ import {
   ClockIcon,
   HeartIcon,
   MicIcon,
-  PinIcon,
+  PinOutlineIcon,
   ScanFrameIcon,
   SearchIcon,
   ShoppingCartIcon,
@@ -45,7 +46,26 @@ import { Colors, Radii, Shadows } from '@/theme/bgo';
 
 const GRID_GAP = 8;
 const PAGE_PAD = 12;
-
+const DASHBOARD_PROMO_CARDS = [
+  { id: 'flash-deals', title: 'Flash Deals', category: 'Groceries', image: BgoImages.fruits, offer: 'UP TO 50% OFF', badgeColor: '#f2c542', badgeTextColor: '#4b1d69', backgroundColor: '#652a91' },
+  { id: 'rice-pulses', title: 'Rice & Pulses', category: 'Groceries', image: ALL_PRODUCTS.find((item) => item.id === 'rice')?.image ?? BgoImages.groceries, offer: '10% OFF', badgeColor: '#43a36d', badgeTextColor: '#ffffff', backgroundColor: '#e7ad38' },
+  { id: 'snacks', title: 'Snacks & Munchies', category: 'Bakery & Snacks', image: BgoImages.bakerySnacks, offer: '25% OFF', badgeColor: '#ffd24d', badgeTextColor: '#5a1720', backgroundColor: '#8c2023' },
+  { id: 'oil', title: 'Sona Sikka Oil', category: 'Groceries', image: ALL_PRODUCTS.find((item) => item.id === 'oil')?.image ?? BgoImages.groceries, offer: 'BEST PRICE', badgeColor: '#f2c542', badgeTextColor: '#49320b', backgroundColor: '#e7ad38' },
+  { id: 'fruits-vegetables', title: 'Fruits & Vegetables', category: 'Vegetables', image: BgoImages.vegetables, offer: 'FRESH DEAL', badgeColor: '#8c49be', badgeTextColor: '#ffffff', backgroundColor: '#e7ad38' },
+] as const;
+const TRUSTED_VENDOR_CARDS = [
+  { id: 'vendor-1', image: require('../../assets/venders/v1.png') },
+  { id: 'vendor-2', image: require('../../assets/venders/v2.png') },
+  { id: 'vendor-3', image: require('../../assets/venders/v3.png') },
+  { id: 'vendor-4', image: require('../../assets/venders/v4.png') },
+  { id: 'vendor-5', image: require('../../assets/venders/v5.png') },
+  { id: 'vendor-6', image: require('../../assets/venders/v6.png') },
+  { id: 'vendor-7', image: require('../../assets/venders/v7.png') },
+  { id: 'vendor-8', image: require('../../assets/venders/v8.png') },
+  { id: 'vendor-9', image: require('../../assets/venders/v9.png') },
+  { id: 'vendor-10', image: require('../../assets/venders/v10.png') },
+  { id: 'vendor-11', image: require('../../assets/venders/v11.png') },
+] as const;
 function MiniStepper({
   qty,
   onDec,
@@ -77,6 +97,7 @@ function ProductCard({
   onToggleLike,
   onAdd,
   onDec,
+  imageHeightMultiplier = 0.82,
 }: {
   item: ProductItem;
   cardWidth: number;
@@ -85,8 +106,9 @@ function ProductCard({
   onToggleLike: () => void;
   onAdd: () => void;
   onDec: () => void;
+  imageHeightMultiplier?: number;
 }) {
-  const imgBoxH = Math.round(cardWidth * 0.96);
+  const imgBoxH = Math.round(cardWidth * imageHeightMultiplier);
 
   const openDetail = () => {
     router.push({ pathname: '/product-detail', params: { id: item.id } });
@@ -97,7 +119,7 @@ function ProductCard({
       {/* Rounded White Image Frame */}
       <Pressable onPress={openDetail} style={[styles.productImgBox, { height: imgBoxH }]}>
         {item.zoomed ? (
-          <ZoomedImage source={item.image} size={Math.round(cardWidth * 0.78)} zoom={4.1} radius={8} />
+          <ZoomedImage source={item.image} size={Math.round(cardWidth * 0.92)} zoom={4.1} radius={8} />
         ) : (
           <Image source={item.image} style={styles.productImg} resizeMode="contain" />
         )}
@@ -109,7 +131,7 @@ function ProductCard({
           style={styles.heartBtn}>
           <HeartIcon
             size={15}
-            color={liked ? '#e51f5b' : '#b7c1ba'}
+            color={Colors.green}
             strokeWidth={1.9}
             filled={liked}
           />
@@ -131,33 +153,26 @@ function ProductCard({
         )}
       </Pressable>
 
-      {/* Price + Strikethrough */}
-      <Pressable onPress={openDetail}>
-        <View style={styles.priceGroup}>
-          <Text style={styles.price}>₹{item.price}</Text>
-          {item.mrp ? <Text style={styles.mrp}>₹{item.mrp}</Text> : null}
+      <Pressable onPress={openDetail} style={styles.productTextBlock}>
+        <View style={styles.productTopLine}>
+          <Text style={styles.productName} numberOfLines={1}>{item.name}</Text>
+          <View style={styles.priceGroup}>
+            <Text style={styles.price}>₹{item.price}</Text>
+            {item.mrp ? <Text style={styles.mrp}>₹{item.mrp}</Text> : null}
+          </View>
         </View>
-
-        {/* Name & Unit */}
-        <Text style={styles.productName} numberOfLines={2}>
-          {item.name}
-        </Text>
-        <Text style={styles.productUnit}>{item.unit}</Text>
+        <View style={styles.productMetaLine}>
+          <Text style={styles.productUnit} numberOfLines={1}>{item.unit}</Text>
+          <View style={styles.metaEtaLine}>
+            <ClockIcon size={9.5} color={Colors.textMid} strokeWidth={2.1} />
+            <Text style={styles.metaEtaText} numberOfLines={1}>{item.eta}</Text>
+          </View>
+        </View>
+        <View style={styles.ratingRow}>
+          <StarIcon size={9.5} color="#2f9e44" />
+          <Text style={styles.metaText} numberOfLines={1}>{item.rating}({item.reviews})</Text>
+        </View>
       </Pressable>
-
-      {/* Rating & ETA stacked cleanly like Zepto */}
-      <View style={styles.ratingRow}>
-        <StarIcon size={9.5} color="#2f9e44" />
-        <Text style={styles.metaText} numberOfLines={1}>
-          {item.rating}({item.reviews})
-        </Text>
-      </View>
-      <View style={styles.ratingRow}>
-        <ClockIcon size={9.5} color={Colors.textMid} strokeWidth={2.1} />
-        <Text style={styles.metaEtaText} numberOfLines={1}>
-          {item.eta}
-        </Text>
-      </View>
     </View>
   );
 }
@@ -195,14 +210,18 @@ function HorizontalRelatedShelf({
     <View style={styles.shelfCard}>
       <View style={styles.shelfHeader}>
         <View style={styles.shelfTitleGroup}>
-          {shelf.iconZoomed ? (
-            <ZoomedImage source={shelf.iconImage} size={22} zoom={4.1} radius={6} />
-          ) : (
-            <Image
-              source={shelf.iconImage}
-              style={{ width: 28, height: 22 }}
-              resizeMode="contain"
-            />
+          {shelf.categoryLabel.toLowerCase() !== 'vegetables' && (
+            <>
+              {shelf.iconZoomed ? (
+                <ZoomedImage source={shelf.iconImage} size={22} zoom={4.1} radius={6} />
+              ) : (
+                <Image
+                  source={shelf.iconImage}
+                  style={{ width: 28, height: 22 }}
+                  resizeMode="contain"
+                />
+              )}
+            </>
           )}
           <Text style={styles.shelfTitle}>{shelf.title}</Text>
         </View>
@@ -227,6 +246,7 @@ function HorizontalRelatedShelf({
               key={item.id}
               item={item}
               cardWidth={cardWidth}
+              imageHeightMultiplier={0.82}
               qty={cart[item.id] ?? 0}
               liked={!!likedIds[item.id]}
               onToggleLike={() => onToggleLike(item.id)}
@@ -296,6 +316,52 @@ function GridProductSection({
   );
 }
 
+function PromoCardsCarousel() {
+  const scrollRef = useRef<ScrollView>(null);
+  const indexRef = useRef(0);
+  const interval = 152;
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const nextIndex = indexRef.current + 1;
+      indexRef.current = nextIndex;
+      scrollRef.current?.scrollTo({ x: nextIndex * interval, y: 0, animated: true });
+    }, 3200);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <View style={styles.quickCardsCarouselBand}>
+      <Text style={styles.quickCardsCarouselTitle}>Near My Trusted Vendors</Text>
+      <ScrollView
+        ref={scrollRef}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        snapToInterval={interval}
+        snapToAlignment="start"
+        decelerationRate="fast"
+        disableIntervalMomentum
+        contentContainerStyle={styles.quickCardsCarouselContent}
+        onMomentumScrollEnd={(event) => {
+          const index = Math.round(event.nativeEvent.contentOffset.x / interval);
+          if (index >= TRUSTED_VENDOR_CARDS.length) {
+            indexRef.current = 0;
+            scrollRef.current?.scrollTo({ x: 0, y: 0, animated: false });
+          } else {
+            indexRef.current = Math.max(0, index);
+          }
+        }}>
+        {[...TRUSTED_VENDOR_CARDS, ...TRUSTED_VENDOR_CARDS].map((vendor, index) => (
+          <View
+            key={`${vendor.id}-${index}`}
+            style={[styles.quickPromoCard, { backgroundColor: ['#F4C742', '#7841A5', '#203A74'][index % 3] }]}>
+            <Image source={vendor.image} style={styles.trustedVendorCarouselImage} resizeMode="contain" />
+          </View>
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
 export default function HomeScreen() {
   const { profile, setActiveCategory, cart, incItem, decItem, itemCount, showToast } = useApp();
   const [query, setQuery] = useState('');
@@ -304,13 +370,39 @@ export default function HomeScreen() {
   const [slideIndex, setSlideIndex] = useState(0);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  const categoryScrollRef = useRef<ScrollView>(null);
+  const categoryIndexRef = useRef(0);
+  const offerBadgeScale = useRef(new Animated.Value(1)).current;
 
   const bannerWidth = width - PAGE_PAD * 2;
   // Exact 3-column card width inside PAGE_PAD * 2 + 2 gaps
   const gridCardWidth = Math.floor((width - PAGE_PAD * 2 - GRID_GAP * 2) / 3);
   // Side-scroll card width matches the exact compact 3-column size (minus inner shelf pad)
-  const shelfCardWidth = Math.floor((width - PAGE_PAD * 2 - 20 - GRID_GAP * 2) / 3);
+  const shelfCardWidth = gridCardWidth;
 
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const nextIndex = categoryIndexRef.current + 1;
+      categoryIndexRef.current = nextIndex;
+      categoryScrollRef.current?.scrollTo({
+        x: nextIndex * 86,
+        y: 0,
+        animated: true,
+      });
+    }, 2800);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const pulse = Animated.loop(
+      Animated.sequence([
+        Animated.timing(offerBadgeScale, { toValue: 1.12, duration: 650, useNativeDriver: true }),
+        Animated.timing(offerBadgeScale, { toValue: 1, duration: 650, useNativeDriver: true }),
+      ]),
+    );
+    pulse.start();
+    return () => pulse.stop();
+  }, [offerBadgeScale]);
   const toggleLike = (id: string) => {
     setLikedIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
@@ -386,7 +478,7 @@ export default function HomeScreen() {
           {/* Top Bar */}
           <View style={styles.topBar}>
             <View style={styles.brandBlock}>
-              <BgoLogoBadge size={34} />
+              <Image source={BgoImages.logo} style={styles.brandLogo} resizeMode="contain" />
             </View>
 
             <View style={styles.topDivider} />
@@ -394,7 +486,7 @@ export default function HomeScreen() {
             <Pressable
               onPress={() => router.push('/edit-profile')}
               style={styles.locationBlock}>
-              <PinIcon size={17} color={Colors.white} />
+              <PinOutlineIcon size={17} color={Colors.white} strokeWidth={2} />
               <View style={styles.flex}>
                 <Text style={styles.deliverLabel}>Deliver to</Text>
                 <View style={styles.addrRow}>
@@ -516,18 +608,71 @@ export default function HomeScreen() {
           </View>
         </LinearGradient>
 
+                <View style={styles.quickCardsBoard}>
+          <Pressable
+            onPress={() => openCategoryPage(DASHBOARD_PROMO_CARDS[0].category)}
+            style={({ pressed }) => [styles.quickGridCard, styles.quickGridFeaturedCard, { backgroundColor: DASHBOARD_PROMO_CARDS[0].backgroundColor }, pressed && styles.pressed]}>
+            <Image source={DASHBOARD_PROMO_CARDS[0].image} style={[styles.quickCardBackground, styles.quickGridFeaturedImage]} resizeMode="cover" />
+            <LinearGradient
+              colors={['rgba(101,42,145,0.28)', 'rgba(47,17,71,0.68)']}
+              style={StyleSheet.absoluteFill}
+            />
+            <Animated.View style={[styles.quickOfferBadge, styles.quickGridFeaturedBadge, { backgroundColor: DASHBOARD_PROMO_CARDS[0].badgeColor, transform: [{ scale: offerBadgeScale }] }]}>
+              <Text style={[styles.quickOfferBadgeText, { color: DASHBOARD_PROMO_CARDS[0].badgeTextColor }]}>{DASHBOARD_PROMO_CARDS[0].offer}</Text>
+            </Animated.View>
+            <Text style={styles.quickCardTitle} numberOfLines={2}>{DASHBOARD_PROMO_CARDS[0].title}</Text>
+          </Pressable>
+          <View style={styles.quickGridCardsRight}>
+            {DASHBOARD_PROMO_CARDS.slice(1).map((card) => (
+              <Pressable
+                key={card.id}
+                onPress={() => openCategoryPage(card.category)}
+                style={({ pressed }) => [styles.quickGridCard, styles.quickGridSmallCard, { backgroundColor: card.backgroundColor }, pressed && styles.pressed]}>
+                <Image
+                  source={card.image}
+                  style={[styles.quickCardBackground, (card.id === 'oil' || card.id === 'snacks') && styles.quickCardBackgroundLarge]}
+                  resizeMode="cover"
+                />
+                <LinearGradient
+                  colors={card.id === 'snacks' ? ['rgba(140,32,35,0.08)', 'rgba(62,12,20,0.48)'] : ['rgba(17,10,30,0.04)', 'rgba(17,10,30,0.66)']}
+                  style={StyleSheet.absoluteFill}
+                />
+                <Animated.View style={[styles.quickOfferBadge, { backgroundColor: card.badgeColor, transform: [{ scale: offerBadgeScale }] }]}>
+                  <Text style={[styles.quickOfferBadgeText, { color: card.badgeTextColor }]}>{card.offer}</Text>
+                </Animated.View>
+                <Text style={[styles.quickCardTitle, { color: card.backgroundColor === '#e7ad38' ? '#3D2B08' : Colors.white, textShadowRadius: 0 }]} numberOfLines={2}>{card.title}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+
+
         {/* Horizontal Category Icon Strip (tapping updates the top related shelf!) */}
         <View style={[styles.catStripCard, Shadows.card]}>
           <ScrollView
+            ref={categoryScrollRef}
             horizontal
             showsHorizontalScrollIndicator={false}
+            onMomentumScrollEnd={(event) => {
+              const index = Math.round(event.nativeEvent.contentOffset.x / 86);
+              if (index >= CATEGORIES.length) {
+                categoryIndexRef.current = 0;
+                categoryScrollRef.current?.scrollTo({ x: 0, y: 0, animated: false });
+              } else {
+                categoryIndexRef.current = Math.max(0, index);
+              }
+            }}
+            snapToInterval={86}
+            snapToAlignment="start"
+            decelerationRate="fast"
+            disableIntervalMomentum
             contentContainerStyle={styles.catStripScroll}>
-            {CATEGORIES.map((cat) => {
+            {[...CATEGORIES, ...CATEGORIES].map((cat, index) => {
               const active =
                 selectedCat.toLowerCase() === cat.label.toLowerCase();
               return (
                 <Pressable
-                  key={cat.id}
+                  key={`${cat.id}-${index}`}
                   onPress={() => handleCategoryChipPress(cat.label)}
                   style={({ pressed }) => [styles.catStripItem, pressed && styles.pressed]}>
                   <View
@@ -536,11 +681,11 @@ export default function HomeScreen() {
                       active && styles.catStripIconActive,
                     ]}>
                     {cat.zoomed ? (
-                      <ZoomedImage source={cat.image} size={44} zoom={4.1} radius={10} />
+                      <ZoomedImage source={cat.image} size={56} zoom={4.1} radius={10} />
                     ) : (
                       <Image
                         source={cat.image}
-                        style={{ width: 46, height: 40 }}
+                        style={{ width: 58, height: 52 }}
                         resizeMode="contain"
                       />
                     )}
@@ -606,20 +751,26 @@ export default function HomeScreen() {
             />
 
             {/* LOWER sections: NO side scroll — clean 3-column Zepto grids */}
+            {featuredShelf.id === 'groceries' ? (
+              <PromoCardsCarousel />
+            ) : null}
             {lowerShelves.map((shelf) => (
-              <GridProductSection
-                key={shelf.id}
-                shelf={shelf}
-                cardWidth={gridCardWidth}
-                cart={cart}
-                likedIds={likedIds}
-                onToggleLike={toggleLike}
-                onAdd={incItem}
-                onDec={decItem}
-                onSeeAll={() => openCategoryPage(shelf.categoryLabel)}
-              />
+              <React.Fragment key={shelf.id}>
+                <GridProductSection
+                  shelf={shelf}
+                  cardWidth={gridCardWidth}
+                  cart={cart}
+                  likedIds={likedIds}
+                  onToggleLike={toggleLike}
+                  onAdd={incItem}
+                  onDec={decItem}
+                  onSeeAll={() => openCategoryPage(shelf.categoryLabel)}
+                />
+                {shelf.id === 'groceries' && featuredShelf.id !== 'groceries' ? (
+                  <PromoCardsCarousel />
+                ) : null}
+              </React.Fragment>
             ))}
-
             {/* Compact Live Order Tracking Strip */}
             <Pressable
               onPress={() => router.push('/tracking')}
@@ -691,11 +842,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
   },
-  brandWord: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: Colors.brandYellow,
-    letterSpacing: -0.4,
+  brandLogo: {
+    width: 38,
+    height: 38,
+    borderRadius: 8,
   },
   topDivider: {
     width: 1,
@@ -898,6 +1048,117 @@ const styles = StyleSheet.create({
     width: 14,
     backgroundColor: Colors.greenDark,
   },
+  quickCardsBoard: {
+    marginTop: 4,
+    paddingHorizontal: PAGE_PAD,
+    paddingVertical: 8,
+    flexDirection: 'row',
+    gap: 8,
+    backgroundColor: '#fff6d8',
+  },
+  quickGridCard: {
+    borderRadius: 11,
+    overflow: 'hidden',
+    position: 'relative',
+    backgroundColor: '#e7ad38',
+  },
+  quickGridFeaturedCard: {
+    width: '31%',
+    height: 260,
+  },
+  quickGridFeaturedImage: {
+    transform: [{ scale: 1.08 }],
+  },
+  quickGridFeaturedBadge: {
+    left: 7,
+    right: 7,
+    paddingVertical: 5,
+    borderRadius: 9,
+  },
+  quickGridCardsRight: {
+    flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: 8,
+  },
+  quickGridSmallCard: {
+    width: '48.3%',
+    height: 126,
+  },
+  quickCardsCarouselBand: {
+    marginTop: 4,
+    paddingVertical: 8,
+    backgroundColor: '#fff6d8',
+  },
+  quickCardsCarouselTitle: {
+    marginHorizontal: PAGE_PAD,
+    marginBottom: 8,
+    fontSize: 15,
+    fontWeight: '900',
+    color: Colors.ink,
+  },
+  trustedVendorCarouselImage: {
+    width: '110%',
+    height: '110%',
+    borderRadius: 16,
+  },
+  quickCardsCarouselContent: {
+    paddingHorizontal: PAGE_PAD,
+    gap: 10,
+  },
+  quickPromoCard: {
+    width: 142,
+    height: 168,
+    borderRadius: 22,
+    overflow: 'hidden',
+    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+    backgroundColor: '#e7ad38',
+  },
+  quickCardBackground: {
+    position: 'absolute',
+    top: '4%',
+    left: '4%',
+    width: '92%',
+    height: '92%',
+    borderRadius: 8,
+    transform: [{ scale: 1.08 }],
+  },
+  quickCardBackgroundLarge: {
+    transform: [{ scale: 2.8 }],
+  },
+  quickOfferBadge: {
+    position: 'absolute',
+    top: 7,
+    left: 6,
+    zIndex: 2,
+    paddingHorizontal: 6,
+    paddingVertical: 4,
+    borderRadius: 7,
+  },
+  quickOfferBadgeText: {
+    fontSize: 8.5,
+    fontWeight: '900',
+    letterSpacing: 0.2,
+  },
+  quickCardTitle: {
+    position: 'absolute',
+    left: 6,
+    right: 6,
+    bottom: 7,
+    color: Colors.white,
+    fontSize: 10.5,
+    fontWeight: '900',
+    lineHeight: 12.5,
+    textAlign: 'center',
+    textTransform: 'uppercase',
+    textShadowColor: 'rgba(0,0,0,0.35)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
+  },
   catStripCard: {
     marginHorizontal: PAGE_PAD,
     marginTop: 2,
@@ -912,13 +1173,13 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   catStripItem: {
-    width: 66,
+    width: 76,
     alignItems: 'center',
     gap: 5,
   },
   catStripIconWrap: {
-    width: 48,
-    height: 48,
+    width: 60,
+    height: 60,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -1040,14 +1301,19 @@ const styles = StyleSheet.create({
   },
   // Compact Zepto-style Product Card
   productCard: {
-    gap: 2,
+    gap: 3,
+    padding: 7,
+    borderRadius: 14,
+    backgroundColor: Colors.white,
+    shadowColor: '#173e24',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.13,
+    shadowRadius: 7,
+    elevation: 3,
   },
   productImgBox: {
     width: '100%',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#e6ece8',
-    backgroundColor: Colors.white,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
@@ -1055,8 +1321,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   productImg: {
-    width: '86%',
-    height: '86%',
+    width: '96%',
+    height: '96%',
   },
   heartBtn: {
     position: 'absolute',
@@ -1076,7 +1342,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: Colors.white,
     borderWidth: 1.5,
-    borderColor: '#e51f5b',
+    borderColor: Colors.green,
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000000',
@@ -1088,7 +1354,7 @@ const styles = StyleSheet.create({
   plusSquareText: {
     fontSize: 19,
     fontWeight: '600',
-    color: '#e51f5b',
+    color: Colors.green,
     lineHeight: 21,
     marginTop: -1,
   },
@@ -1100,7 +1366,7 @@ const styles = StyleSheet.create({
   miniStepWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#e51f5b',
+    backgroundColor: Colors.green,
     borderRadius: 8,
     height: 26,
     paddingHorizontal: 1,
@@ -1124,41 +1390,62 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: Colors.white,
   },
+  productTextBlock: {
+    gap: 3,
+  },
+  productTopLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 4,
+  },
   priceGroup: {
     flexDirection: 'row',
     alignItems: 'baseline',
-    gap: 4,
+    gap: 3,
+    flexShrink: 0,
   },
   price: {
-    fontSize: 13.5,
+    fontSize: 12.5,
     fontWeight: '900',
     color: Colors.ink,
   },
   mrp: {
-    fontSize: 10,
+    fontSize: 9,
     color: Colors.mutedLight,
     textDecorationLine: 'line-through',
   },
   productName: {
+    flex: 1,
     fontSize: 11.5,
     fontWeight: '700',
     color: Colors.ink,
-    lineHeight: 14.5,
+    lineHeight: 14,
+  },
+  productMetaLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 4,
   },
   productUnit: {
-    fontSize: 10,
+    flex: 1,
+    fontSize: 9.5,
     fontWeight: '500',
     color: Colors.muted,
-    marginTop: 1,
+  },
+  metaEtaLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
   },
   ratingRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    marginTop: 1,
   },
   metaText: {
-    fontSize: 9.5,
+    fontSize: 10.5,
     fontWeight: '700',
     color: '#2f9e44',
   },
