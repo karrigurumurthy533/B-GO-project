@@ -15,35 +15,24 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IndiaFlagIcon } from '@/components/bgo/Icons';
-import { BackButton, PrimaryButton, SecondaryButton } from '@/components/bgo/SharedUI';
+import { BackButton, PrimaryButton } from '@/components/bgo/SharedUI';
 import { useApp } from '@/context/AppContext';
 import { BgoImages } from '@/data/bgo';
 import { Colors, Radii, Shadows } from '@/theme/bgo';
 
 export default function LoginScreen() {
   const { phone, setPhone, showToast } = useApp();
-  const [mode, setMode] = useState<'otp' | 'password'>('otp');
   const [mobileInput, setMobileInput] = useState(phone === '9876543210' ? '' : phone);
-  const [password, setPassword] = useState('');
   const insets = useSafeAreaInsets();
 
   const handleSubmit = () => {
-    if (mode === 'otp') {
-      const digits = mobileInput.replace(/\D/g, '');
-      if (digits.length !== 10) {
-        showToast('Please enter a valid 10-digit mobile number');
-        return;
-      }
-      setPhone(digits);
-      router.push('/otp');
-    } else {
-      if (!password.trim()) {
-        showToast('Please enter your password');
-        return;
-      }
-      router.replace('/home');
-      showToast('Logged in successfully (demo)');
+    const digits = mobileInput.replace(/\D/g, '');
+    if (digits.length !== 10) {
+      showToast('Please enter a valid 10-digit mobile number');
+      return;
     }
+    setPhone(digits);
+    router.push('/otp');
   };
 
   return (
@@ -74,7 +63,7 @@ export default function LoginScreen() {
           </View>
 
           <View style={styles.form}>
-            <Text style={styles.label}>{mode === 'otp' ? 'Mobile number' : 'Password'}</Text>
+            <Text style={styles.label}>Mobile number</Text>
 
             <View style={styles.fieldRow}>
               <View style={styles.prefix}>
@@ -82,50 +71,28 @@ export default function LoginScreen() {
                 <Text style={styles.prefixCode}>+91</Text>
               </View>
               <View style={styles.prefixDivider} />
-              {mode === 'otp' ? (
-                <TextInput
-                  value={mobileInput}
-                  onChangeText={(t) => setMobileInput(t.replace(/\D/g, '').slice(0, 10))}
-                  placeholder="Enter mobile number"
-                  placeholderTextColor={Colors.mutedLight}
-                  keyboardType="phone-pad"
-                  maxLength={10}
-                  style={styles.input}
-                />
-              ) : (
-                <TextInput
-                  value={password}
-                  onChangeText={setPassword}
-                  placeholder="Enter your password"
-                  placeholderTextColor={Colors.mutedLight}
-                  secureTextEntry
-                  style={styles.input}
-                />
-              )}
+              <TextInput
+                value={mobileInput}
+                onChangeText={(t) => setMobileInput(t.replace(/\D/g, '').slice(0, 10))}
+                placeholder="Enter mobile number"
+                placeholderTextColor={Colors.mutedLight}
+                keyboardType="phone-pad"
+                maxLength={10}
+                style={styles.input}
+              />
             </View>
 
             <Text style={styles.helper}>
-              {mode === 'otp'
-                ? 'We’ll send a one-time password to verify your number.'
-                : 'Enter the password linked to your account.'}
+              We’ll send a one-time password to verify your number.
             </Text>
 
             <PrimaryButton
-              label={mode === 'otp' ? 'Get OTP →' : 'Log in →'}
+              label={'Get OTP →'}
               onPress={handleSubmit}
               style={styles.primaryBtn}
             />
 
-            <View style={styles.orRow}>
-              <View style={styles.orLine} />
-              <Text style={styles.orText}>or</Text>
-              <View style={styles.orLine} />
-            </View>
 
-            <SecondaryButton
-              label={mode === 'otp' ? 'Login with password' : 'Use mobile number instead'}
-              onPress={() => setMode((m) => (m === 'otp' ? 'password' : 'otp'))}
-            />
           </View>
 
           <View style={styles.footer}>
@@ -238,22 +205,6 @@ const styles = StyleSheet.create({
   },
   primaryBtn: {
     marginTop: 12,
-  },
-  orRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    marginVertical: 14,
-  },
-  orLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: Colors.borderLight,
-  },
-  orText: {
-    fontSize: 13,
-    color: Colors.mutedLight,
-    fontWeight: '600',
   },
   footer: {
     marginTop: 'auto',

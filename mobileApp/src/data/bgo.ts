@@ -84,8 +84,8 @@ export const CATEGORIES: CategoryItem[] = [
   { id: 'milk-dairy', shortLabel: 'Milk & Dairy', label: 'Milk & Dairy', image: BgoImages.milkDairy, zoomed: true },
   { id: 'bakery-snacks', shortLabel: 'Bakery & Snacks', label: 'Bakery & Snacks', image: BgoImages.bakerySnacks, zoomed: true },
   { id: 'medical', shortLabel: 'Medical', label: 'Medical', image: BgoImages.medical, zoomed: true },
-  { id: 'any-other', shortLabel: 'Any Other', label: 'Any Other Item', image: BgoImages.anyOther, zoomed: true },
   { id: 'food-orders', shortLabel: 'Food Orders', label: 'Food Orders', image: BgoImages.foodOrders, zoomed: true },
+  { id: 'any-other', shortLabel: 'Any Other', label: 'Any Other Item', image: BgoImages.anyOther, zoomed: true },
 ];
 
 export type ProductItem = {
