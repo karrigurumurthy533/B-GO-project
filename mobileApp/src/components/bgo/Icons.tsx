@@ -768,6 +768,37 @@ export function FastDeliveryBadgeIcon({ size = 38 }: { size?: number }) {
   );
 }
 
+export function MedicalCrossIcon({ size = 21, color = Colors.greenDark, strokeWidth = 2 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect x={3} y={6} width={18} height={15} rx={3} stroke={color} strokeWidth={strokeWidth} />
+      <Path d="M9 6V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V6" stroke={color} strokeWidth={strokeWidth} />
+      <Path d="M12 10v7M8.5 13.5h7" stroke={color} strokeWidth={strokeWidth + 0.3} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function SparkleHomeIcon({ size = 21, color = Colors.greenDark, strokeWidth = 2 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3zM19 14l.8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8L19 14zM5 15l.7 1.8L7.5 17.5l-1.8.7L5 20l-.7-1.8-1.8-.7 1.8-.7L5 15z"
+        stroke={color}
+        strokeWidth={strokeWidth * 0.85}
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function UtensilsIcon({ size = 21, color = Colors.greenDark, strokeWidth = 2 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M7 3v7a2.5 2.5 0 0 0 5 0V3M9.5 3v18M16.5 3v18M16.5 3c2.5 1 3.5 3.5 3.5 7h-3.5" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
 export function ZapIcon({ size = 14, color = Colors.green, strokeWidth = 2 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">

@@ -20,10 +20,13 @@ import {
   BgoBagSpeedIcon,
   CloseIcon,
   HeartIcon,
+  MedicalCrossIcon,
   SearchIcon,
+  SparkleHomeIcon,
   TeaCupIcon,
+  UtensilsIcon,
 } from '@/components/bgo/Icons';
-import { BgoLogoBadge, BottomNav } from '@/components/bgo/SharedUI';
+import { BottomNav } from '@/components/bgo/SharedUI';
 import { useApp } from '@/context/AppContext';
 import {
   CATEGORY_GROUPS,
@@ -103,9 +106,6 @@ export default function CategoriesScreen() {
                   style={styles.iconBtn}>
                   <ArrowLeftIcon size={22} color={Colors.white} />
                 </Pressable>
-                <View style={styles.brandRow}>
-                  <BgoLogoBadge size={34} />
-                </View>
               </View>
 
               <View style={styles.topRight}>
@@ -179,9 +179,15 @@ export default function CategoriesScreen() {
               <View key={group.id} style={styles.section}>
                 <View style={styles.sectionHead}>
                   {group.id === 'grocery' ? (
-                    <BasketIcon size={22} color={Colors.greenDark} strokeWidth={2.1} />
+                    <BasketIcon size={21} color={Colors.greenDark} strokeWidth={2.1} />
+                  ) : group.id === 'snacks' ? (
+                    <TeaCupIcon size={21} color={Colors.greenDark} strokeWidth={2.1} />
+                  ) : group.id === 'medical' ? (
+                    <MedicalCrossIcon size={20} color={Colors.greenDark} strokeWidth={2.1} />
+                  ) : group.id === 'food' ? (
+                    <UtensilsIcon size={20} color={Colors.greenDark} strokeWidth={2.1} />
                   ) : (
-                    <TeaCupIcon size={22} color={Colors.greenDark} strokeWidth={2.1} />
+                    <SparkleHomeIcon size={20} color={Colors.greenDark} strokeWidth={2.1} />
                   )}
                   <Text style={styles.sectionTitle}>{group.title}</Text>
                 </View>
@@ -360,67 +366,65 @@ const styles = StyleSheet.create({
   },
   body: {
     paddingHorizontal: 12,
-    paddingTop: 4,
-    gap: 18,
+    paddingTop: 2,
+    gap: 14,
   },
   section: {
-    gap: 10,
+    gap: 8,
   },
   sectionHead: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 7,
     paddingHorizontal: 2,
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 16.5,
     fontWeight: '900',
     color: Colors.ink,
-    letterSpacing: -0.4,
+    letterSpacing: -0.3,
   },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    rowGap: 10,
+    gap: 8,
   },
   tile: {
-    width: '23.3%',
-    minHeight: 156,
+    width: '23.1%',
     backgroundColor: Colors.white,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: '#e5efe7',
-    paddingTop: 9,
-    paddingBottom: 10,
-    paddingHorizontal: 4,
+    paddingTop: 6,
+    paddingBottom: 7,
+    paddingHorizontal: 3,
     alignItems: 'center',
-    gap: 7,
+    gap: 5,
     shadowColor: '#063d27',
-    shadowOffset: { width: 0, height: 5 },
-    shadowOpacity: 0.14,
-    shadowRadius: 8,
-    elevation: 4,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 5,
+    elevation: 2,
   },
   tileImgWrap: {
     width: '100%',
-    height: 82,
+    height: 58,
     alignItems: 'center',
     justifyContent: 'center',
-    overflow: 'visible',
+    overflow: 'hidden',
     borderRadius: 8,
     backgroundColor: Colors.white,
   },
   tileImg: {
-    width: '100%',
-    height: '100%',
+    width: '94%',
+    height: '94%',
   },
   tileLabel: {
-    fontSize: 10.5,
+    fontSize: 10,
     fontWeight: '800',
     color: Colors.ink,
     textAlign: 'center',
-    lineHeight: 13.5,
+    lineHeight: 12.5,
   },
   freeBarCard: {
     flexDirection: 'row',

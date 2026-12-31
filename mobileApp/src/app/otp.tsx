@@ -14,12 +14,14 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MailIcon } from '@/components/bgo/Icons';
-import { BackButton, BgoLogoBadge, PrimaryButton } from '@/components/bgo/SharedUI';
+import { BackButton, PrimaryButton } from '@/components/bgo/SharedUI';
 import { useApp } from '@/context/AppContext';
+import { usePartner } from '@/context/PartnerContext';
 import { Colors, Radii, Shadows } from '@/theme/bgo';
 
 export default function OtpScreen() {
-  const { maskedPhone, showToast } = useApp();
+  const { selectedService, maskedPhone, showToast } = useApp();
+  const { isRegistered } = usePartner();
   const [otp, setOtp] = useState('');
   const insets = useSafeAreaInsets();
 
@@ -27,6 +29,16 @@ export default function OtpScreen() {
     const clean = otp.replace(/\D/g, '');
     if (clean.length !== 6) {
       showToast('Please enter a 6-digit OTP code');
+      return;
+    }
+    if (selectedService === 'agent') {
+      if (isRegistered) {
+        router.replace('/partner/dashboard');
+        showToast('Welcome back! Logged in as Delivery Partner');
+      } else {
+        router.replace('/partner/register-overview');
+        showToast('OTP verified! Complete your 4-step registration');
+      }
       return;
     }
     router.replace('/home');
@@ -50,10 +62,7 @@ export default function OtpScreen() {
             },
           ]}
           keyboardShouldPersistTaps="handled">
-          <View style={styles.topBrandRow}>
-            <BackButton onPress={() => router.back()} />
-            <BgoLogoBadge size={32} />
-          </View>
+          <BackButton onPress={() => router.back()} />
 
           <View style={styles.hero}>
             <View style={styles.iconBadge}>

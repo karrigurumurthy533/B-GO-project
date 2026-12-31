@@ -44,13 +44,12 @@ export default function ChooseServiceScreen() {
   const insets = useSafeAreaInsets();
 
   const handleNext = () => {
-    if (selectedService === 'agent') {
-      setAgentModalOpen(true);
-    } else if (selectedService === 'customer') {
-      router.push('/login');
-    } else {
+    if (selectedService === 'vendor') {
       showToast('Vendor onboarding will be added next.');
+      return;
     }
+    // Single unified Login page for all roles
+    router.push('/login');
   };
 
   // Show Customer first as the primary highlight, then Delivery Agent, then Vendor

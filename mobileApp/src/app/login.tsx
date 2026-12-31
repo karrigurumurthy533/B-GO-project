@@ -14,15 +14,25 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IndiaFlagIcon } from '@/components/bgo/Icons';
-import { BackButton, BgoLogoBadge, PrimaryButton } from '@/components/bgo/SharedUI';
+import { BackButton, PrimaryButton, SecondaryButton } from '@/components/bgo/SharedUI';
 import { useApp } from '@/context/AppContext';
+import { usePartner } from '@/context/PartnerContext';
 import { BgoImages } from '@/data/bgo';
 import { Colors, Radii, Shadows } from '@/theme/bgo';
 
+const ROLE_LABELS = {
+  customer: 'Customer',
+  agent: 'Delivery Partner',
+  vendor: 'Vendor',
+} as const;
+
 export default function LoginScreen() {
-  const { phone, setPhone, showToast } = useApp();
+  const { selectedService, phone, setPhone, showToast } = useApp();
+  const { updateKyc, isRegistered } = usePartner();
   const [mobileInput, setMobileInput] = useState(phone === '9876543210' ? '' : phone);
   const insets = useSafeAreaInsets();
+
+  const roleLabel = ROLE_LABELS[selectedService];
 
   const handleGetOtp = () => {
     const digits = mobileInput.replace(/\D/g, '');
@@ -31,6 +41,9 @@ export default function LoginScreen() {
       return;
     }
     setPhone(digits);
+    if (selectedService === 'agent') {
+      updateKyc({ mobile: digits });
+    }
     router.push('/otp');
   };
 
@@ -51,9 +64,11 @@ export default function LoginScreen() {
             },
           ]}
           keyboardShouldPersistTaps="handled">
-          <View style={styles.topBrandRow}>
+          <View style={styles.topRow}>
             <BackButton onPress={() => router.replace('/choose-service')} />
-            <BgoLogoBadge size={32} />
+            <View style={styles.rolePill}>
+              <Text style={styles.rolePillText}>{roleLabel}</Text>
+            </View>
           </View>
 
           <View style={styles.logoWrap}>
@@ -61,7 +76,11 @@ export default function LoginScreen() {
               <Image source={BgoImages.logo} style={styles.logo} resizeMode="contain" />
             </View>
             <Text style={styles.heading}>Welcome Back</Text>
-            <Text style={styles.subtitle}>Log in with OTP to continue</Text>
+            <Text style={styles.subtitle}>
+              {selectedService === 'agent' && !isRegistered
+                ? 'Log in with OTP to register & start delivering'
+                : 'Log in with OTP to continue'}
+            </Text>
           </View>
 
           <View style={styles.form}>
@@ -87,7 +106,10 @@ export default function LoginScreen() {
             </View>
 
             <Text style={styles.helper}>
-              We’ll send a 6-digit one-time password (OTP) to verify your number.
+              We’ll send a 6-digit OTP to verify your number.
+              {selectedService === 'agent' && !isRegistered
+                ? ' New delivery partners will complete a quick 4-step registration.'
+                : ''}
             </Text>
 
             <PrimaryButton
@@ -95,6 +117,20 @@ export default function LoginScreen() {
               onPress={handleGetOtp}
               style={styles.primaryBtn}
             />
+
+            {selectedService === 'agent' ? (
+              <>
+                <View style={styles.orRow}>
+                  <View style={styles.orLine} />
+                  <Text style={styles.orText}>new delivery partner?</Text>
+                  <View style={styles.orLine} />
+                </View>
+                <SecondaryButton
+                  label="Register as New Partner →"
+                  onPress={() => router.push('/partner/register-overview')}
+                />
+              </>
+            ) : null}
           </View>
 
           <View style={styles.footer}>
@@ -127,10 +163,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: 22,
     flexGrow: 1,
   },
-  topBrandRow: {
+  topRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    justifyContent: 'space-between',
+  },
+  rolePill: {
+    backgroundColor: Colors.tintGreen,
+    borderWidth: 1,
+    borderColor: Colors.borderSelected,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: Radii.pill,
+  },
+  rolePillText: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: Colors.greenDark,
   },
   logoWrap: {
     alignItems: 'center',
@@ -160,9 +209,10 @@ const styles = StyleSheet.create({
     letterSpacing: -0.6,
   },
   subtitle: {
-    fontSize: 15,
+    fontSize: 14.5,
     color: Colors.muted,
     marginTop: 4,
+    textAlign: 'center',
   },
   form: {
     gap: 10,
@@ -213,6 +263,22 @@ const styles = StyleSheet.create({
   },
   primaryBtn: {
     marginTop: 14,
+  },
+  orRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginVertical: 12,
+  },
+  orLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: Colors.borderLight,
+  },
+  orText: {
+    fontSize: 12,
+    color: Colors.muted,
+    fontWeight: '600',
   },
   footer: {
     marginTop: 'auto',

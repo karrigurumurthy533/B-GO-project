@@ -87,7 +87,7 @@ export default function ProfileScreen() {
 
   const handleLogout = () => {
     resetCart();
-    router.replace('/');
+    router.replace('/choose-service');
     showToast('You have been logged out (demo)');
   };
 

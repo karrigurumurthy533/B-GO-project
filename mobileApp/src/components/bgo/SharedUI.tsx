@@ -96,7 +96,7 @@ export function HeaderBar({
   onBack,
   subtleBack = false,
   right,
-  showLogo = true,
+  showLogo = false,
 }: {
   title: string;
   subtitle?: string;
