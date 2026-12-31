@@ -4,7 +4,7 @@ import React from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BackButton } from '@/components/bgo/SharedUI';
+import { BackButton, BgoLogoBadge } from '@/components/bgo/SharedUI';
 import { BgoImages } from '@/data/bgo';
 import { Colors } from '@/theme/bgo';
 
@@ -16,10 +16,10 @@ export default function OnboardingScreen() {
       <StatusBar style="dark" />
       <Image source={BgoImages.onboarding} style={styles.image} resizeMode="cover" />
 
-      <BackButton
-        onPress={() => router.replace('/')}
-        style={[styles.backBtn, { top: Math.max(insets.top, 12) + 6 }]}
-      />
+      <View style={[styles.topLeftRow, { top: Math.max(insets.top, 12) + 6 }]}>
+        <BackButton onPress={() => router.replace('/')} />
+        <BgoLogoBadge size={30} />
+      </View>
 
       {/* Matches the Get Started button inside img2.png */}
       <Pressable
@@ -41,9 +41,12 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  backBtn: {
+  topLeftRow: {
     position: 'absolute',
     left: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   getStartedHotspot: {
     position: 'absolute',

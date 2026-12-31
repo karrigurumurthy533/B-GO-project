@@ -28,7 +28,7 @@ import {
   ShoppingCartIcon,
   ZapIcon,
 } from '@/components/bgo/Icons';
-import { ZoomedImage } from '@/components/bgo/SharedUI';
+import { BgoLogoBadge, ZoomedImage } from '@/components/bgo/SharedUI';
 import { useApp } from '@/context/AppContext';
 import { ALL_PRODUCTS, type ProductItem } from '@/data/bgo';
 import { Colors, Radii, Shadows } from '@/theme/bgo';
@@ -126,12 +126,15 @@ export default function ProductDetailScreen() {
           { paddingTop: Math.max(insets.top, 8) + 6 },
           showStickyHeader && styles.topBarSticky,
         ]}>
-        <Pressable
-          onPress={() => router.back()}
-          style={[styles.circleBtn, !showStickyHeader && Shadows.backBtn]}
-          accessibilityLabel="Go back">
-          <ChevronLeftIcon size={20} color={Colors.ink} strokeWidth={2.2} />
-        </Pressable>
+        <View style={styles.topLeftGroup}>
+          <Pressable
+            onPress={() => router.back()}
+            style={[styles.circleBtn, !showStickyHeader && Shadows.backBtn]}
+            accessibilityLabel="Go back">
+            <ChevronLeftIcon size={20} color={Colors.ink} strokeWidth={2.2} />
+          </Pressable>
+          <BgoLogoBadge size={28} />
+        </View>
 
         {showStickyHeader ? (
           <View style={styles.miniHeaderInfo}>
@@ -528,6 +531,11 @@ const styles = StyleSheet.create({
     borderColor: '#eaefec',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  topLeftGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   topRightActions: {
     flexDirection: 'row',

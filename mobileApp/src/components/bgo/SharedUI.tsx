@@ -66,23 +66,50 @@ export function BackButton({
   );
 }
 
+export function BgoLogoBadge({ size = 30 }: { size?: number }) {
+  return (
+    <View
+      style={[
+        styles.logoBadge,
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+        },
+      ]}>
+      <Image
+        source={BgoImages.logo}
+        style={{
+          width: size - 4,
+          height: size - 4,
+          borderRadius: (size - 4) / 2,
+        }}
+        resizeMode="contain"
+      />
+    </View>
+  );
+}
+
 export function HeaderBar({
   title,
   subtitle,
   onBack,
   subtleBack = false,
   right,
+  showLogo = true,
 }: {
   title: string;
   subtitle?: string;
   onBack?: () => void;
   subtleBack?: boolean;
   right?: React.ReactNode;
+  showLogo?: boolean;
 }) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.header, { paddingTop: Math.max(insets.top, 8) + 6 }]}>
       <BackButton onPress={onBack} subtle={subtleBack} />
+      {showLogo ? <BgoLogoBadge size={28} /> : null}
       <View style={styles.headerText}>
         <Text style={styles.headerTitle} numberOfLines={1}>
           {title}
@@ -433,6 +460,18 @@ const styles = StyleSheet.create({
   backBtnSubtle: {
     backgroundColor: Colors.tintGreenHeader,
   },
+  logoBadge: {
+    backgroundColor: Colors.white,
+    borderWidth: 1,
+    borderColor: '#e4efe7',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#06361e',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 3,
+    elevation: 2,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -441,7 +480,7 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     borderBottomWidth: 1,
     borderBottomColor: Colors.borderLight,
-    gap: 12,
+    gap: 9,
   },
   headerText: {
     flex: 1,

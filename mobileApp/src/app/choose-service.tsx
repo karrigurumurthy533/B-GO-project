@@ -6,11 +6,8 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
-import {
-  ArrowRightIcon,
-  BgoBrandMark,
-  CheckIcon,
-} from '@/components/bgo/Icons';
+import { ArrowRightIcon, CheckIcon } from '@/components/bgo/Icons';
+import { BgoLogoBadge } from '@/components/bgo/SharedUI';
 import { useApp } from '@/context/AppContext';
 import { SERVICE_OPTIONS, type ServiceRole } from '@/data/bgo';
 import { Colors, Radii, Shadows } from '@/theme/bgo';
@@ -81,8 +78,7 @@ export default function ChooseServiceScreen() {
             end={{ x: 1, y: 0.9 }}
             style={[styles.headerGrad, { paddingTop: Math.max(insets.top, 14) + 12 }]}>
             <View style={styles.brandRow}>
-              <BgoBrandMark width={34} height={27} />
-              <Text style={styles.brandWord}>B-GO</Text>
+              <BgoLogoBadge size={40} />
               <View style={styles.locationChip}>
                 <Text style={styles.locationChipText}>Rajampeta</Text>
               </View>

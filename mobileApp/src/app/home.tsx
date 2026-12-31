@@ -19,7 +19,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ArrowRightIcon,
   BellIcon,
-  BgoBrandMark,
   ChevronDownIcon,
   ChevronRightIcon,
   ClockIcon,
@@ -30,9 +29,8 @@ import {
   SearchIcon,
   ShoppingCartIcon,
   StarIcon,
-  SunburstBadgeSvg,
 } from '@/components/bgo/Icons';
-import { BottomNav, ZoomedImage } from '@/components/bgo/SharedUI';
+import { BgoLogoBadge, BottomNav, ZoomedImage } from '@/components/bgo/SharedUI';
 import { useApp } from '@/context/AppContext';
 import {
   ALL_PRODUCTS,
@@ -388,8 +386,7 @@ export default function HomeScreen() {
           {/* Top Bar */}
           <View style={styles.topBar}>
             <View style={styles.brandBlock}>
-              <BgoBrandMark width={30} height={24} />
-              <Text style={styles.brandWord}>B-GO</Text>
+              <BgoLogoBadge size={34} />
             </View>
 
             <View style={styles.topDivider} />
@@ -499,14 +496,10 @@ export default function HomeScreen() {
                     </Pressable>
                   </View>
 
-                  <View style={styles.sunburstWrap}>
-                    <SunburstBadgeSvg size={82} />
-                    <View style={styles.sunburstTextWrap}>
-                      <Text style={styles.burstTop}>{slide.badgeTop}</Text>
-                      <Text style={styles.burstMain}>{slide.badgeMain}</Text>
-                      <Text style={styles.burstMid}>{slide.badgeMid}</Text>
-                      <Text style={styles.burstBottom}>{slide.badgeBottom}</Text>
-                    </View>
+                  <View style={styles.offerPillBadge}>
+                    <Text style={styles.offerPillTop}>{slide.badgeTop} </Text>
+                    <Text style={styles.offerPillMain}>{slide.badgeMain} {slide.badgeMid}</Text>
+                    <Text style={styles.offerPillSub}>{slide.badgeBottom}</Text>
                   </View>
                 </View>
               ))}
@@ -850,44 +843,41 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: Colors.white,
   },
-  sunburstWrap: {
+  offerPillBadge: {
     position: 'absolute',
-    right: 8,
-    top: 22,
-    width: 82,
-    height: 82,
+    right: 10,
+    top: 10,
+    backgroundColor: 'rgba(254, 243, 168, 0.96)',
+    borderWidth: 1,
+    borderColor: '#f3d24f',
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 10,
     alignItems: 'center',
-    justifyContent: 'center',
     zIndex: 2,
+    shadowColor: '#06361e',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.14,
+    shadowRadius: 4,
+    elevation: 3,
   },
-  sunburstTextWrap: {
-    ...StyleSheet.absoluteFill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  burstTop: {
-    fontSize: 8.5,
+  offerPillTop: {
+    fontSize: 8,
     fontWeight: '800',
     color: '#1b3d24',
-    lineHeight: 10,
+    lineHeight: 9,
+    textTransform: 'uppercase',
   },
-  burstMain: {
-    fontSize: 18,
+  offerPillMain: {
+    fontSize: 13,
     fontWeight: '900',
     color: '#c63d12',
-    lineHeight: 20,
+    lineHeight: 15,
   },
-  burstMid: {
-    fontSize: 10.5,
-    fontWeight: '900',
-    color: '#0a4b21',
-    lineHeight: 11,
-  },
-  burstBottom: {
-    fontSize: 7,
+  offerPillSub: {
+    fontSize: 7.5,
     fontWeight: '700',
     color: '#24422c',
-    marginTop: 1,
   },
   bannerDots: {
     position: 'absolute',

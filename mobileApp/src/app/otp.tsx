@@ -14,7 +14,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MailIcon } from '@/components/bgo/Icons';
-import { BackButton, PrimaryButton } from '@/components/bgo/SharedUI';
+import { BackButton, BgoLogoBadge, PrimaryButton } from '@/components/bgo/SharedUI';
 import { useApp } from '@/context/AppContext';
 import { Colors, Radii, Shadows } from '@/theme/bgo';
 
@@ -50,7 +50,10 @@ export default function OtpScreen() {
             },
           ]}
           keyboardShouldPersistTaps="handled">
-          <BackButton onPress={() => router.back()} />
+          <View style={styles.topBrandRow}>
+            <BackButton onPress={() => router.back()} />
+            <BgoLogoBadge size={32} />
+          </View>
 
           <View style={styles.hero}>
             <View style={styles.iconBadge}>
@@ -95,6 +98,18 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 22,
     flexGrow: 1,
+  },
+  topBrandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  topBrandText: {
+    fontSize: 18,
+    fontWeight: '900',
+    fontStyle: 'italic',
+    color: Colors.greenDark,
+    letterSpacing: -0.4,
   },
   hero: {
     alignItems: 'center',

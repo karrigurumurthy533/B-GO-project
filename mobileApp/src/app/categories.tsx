@@ -18,13 +18,12 @@ import {
   ArrowLeftIcon,
   BasketIcon,
   BgoBagSpeedIcon,
-  BgoBrandMark,
   CloseIcon,
   HeartIcon,
   SearchIcon,
   TeaCupIcon,
 } from '@/components/bgo/Icons';
-import { BottomNav } from '@/components/bgo/SharedUI';
+import { BgoLogoBadge, BottomNav } from '@/components/bgo/SharedUI';
 import { useApp } from '@/context/AppContext';
 import {
   CATEGORY_GROUPS,
@@ -105,8 +104,7 @@ export default function CategoriesScreen() {
                   <ArrowLeftIcon size={22} color={Colors.white} />
                 </Pressable>
                 <View style={styles.brandRow}>
-                  <BgoBrandMark width={30} height={24} />
-                  <Text style={styles.brandText}>B-GO</Text>
+                  <BgoLogoBadge size={34} />
                 </View>
               </View>
 
